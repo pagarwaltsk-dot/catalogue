@@ -7,16 +7,16 @@
 <meta name="theme-color" content="#FFFFFF">
 <title>Catalogue</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap">
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:#fff;color:#14213D;font:16px/1.35 'Anek Latin',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+body{margin:0;background:#fff;color:#14213D;font:16px/1.35 'Figtree',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 h1,h2,h3,p{margin:0}
-h1,h2{font-weight:750;font-stretch:115%;line-height:1.1}
+h1,h2{font-weight:700;line-height:1.1}
 :focus-visible{outline:3px solid #1B4FC4;outline-offset:2px}
 .btn{display:flex;align-items:center;justify-content:center;min-height:54px;padding:0 20px;border:0;border-radius:10px;font-size:18px;font-weight:700;text-align:center;text-decoration:none;width:100%}
 .btn:disabled{opacity:.55;cursor:default}
@@ -50,37 +50,40 @@ h1,h2{font-weight:750;font-stretch:115%;line-height:1.1}
 .tabs [aria-pressed=true]{color:#14213D;border-color:#14213D}
 .list{flex:1;min-height:0;overflow-y:auto;border-top:1px solid #D5DCE6;padding-bottom:100px}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 16px 0}
-.head h2{font-size:26px;font-stretch:120%}
+.head h2{font-size:26px;}
 .shelf{display:grid}
 .item{display:flex;flex-direction:column;padding:0;border:0;background:none;text-align:left;min-width:0}
-.stand{position:relative;width:100%;height:164px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.stand{position:relative;width:100%;aspect-ratio:4/5;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .stand img{display:block}
-img.cut{width:78%;height:146px;object-fit:contain;object-position:50% 100%}
+img.cut{width:84%;height:88%;object-fit:contain;object-position:50% 100%}
 img.cut{mix-blend-mode:multiply}
 .stand,.big,.pic{isolation:isolate}
-img.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+img.full,img.haze{position:absolute;inset:0;width:100%;height:100%}
+img.full{object-fit:contain}
+img.haze{object-fit:cover;filter:blur(14px) brightness(.8);transform:scale(1.15)}
 .nophoto{align-self:center;color:#55627A;font-size:14px}
 .edge{width:100%;height:10px;flex:none}
 .info{padding:0 12px 20px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-.tag{margin:-5px 0 7px;padding:4px 10px 3px;border:2px solid #14213D;border-radius:4px;background:#fff;font-size:19px;line-height:1.15;font-weight:750;position:relative}
+.tag{margin:-5px 0 7px;padding:4px 10px 3px;border:2px solid #14213D;border-radius:4px;background:#fff;font-size:19px;line-height:1.15;font-weight:700;position:relative}
 .tag small{font-size:14px;font-weight:500}
 .tag.hot{background:#FFC928}
 .item b{font-size:17px;line-height:1.2;font-weight:600}
 .item .muted{font-size:14px}
 .new,.qty{position:absolute;top:10px;color:#fff;font-weight:700}
-.new{left:16px;padding:3px 8px;border-radius:4px;background:#B3261E;font-size:13px}
+.new,.qty{z-index:1}
+.new{left:12px;padding:3px 8px;border-radius:4px;background:#B3261E;font-size:13px}
 .qty{right:14px;height:28px;min-width:28px;padding:0 7px;border-radius:14px;background:#14213D;font-size:15px;display:flex;align-items:center;justify-content:center}
 .gone img{opacity:.4}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#14213D;color:#fff;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
 .bar>div{max-width:1208px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.bar strong{display:block;font-size:20px;line-height:1.15;font-weight:750}
+.bar strong{display:block;font-size:20px;line-height:1.15;font-weight:700}
 .bar span{font-size:14px;color:#CBD5E6}
 .bar .btn{width:auto;min-height:48px;font-size:17px}
 /* sheets */
 .over{position:fixed;inset:0;background:#fff;z-index:5;display:flex;flex-direction:column}
 .over .in{width:100%;max-width:720px;margin:0 auto}
 .scroll{flex:1;min-height:0;overflow-y:auto}
-.big{position:relative;height:38vh;max-height:340px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.big{position:relative;height:46vh;max-height:440px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .big img.cut{width:86%;height:92%}
 .big img.full{object-fit:contain}
 .big .icon{position:absolute;top:12px;left:12px;z-index:1}
@@ -93,7 +96,7 @@ img.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .unit{display:flex;align-items:center;gap:12px;padding:10px 0}
 .unit+.unit{border-top:1px solid #D5DCE6}
 .unit>div:first-child{flex:1;min-width:0}
-.unit strong{font-size:20px;font-weight:750}
+.unit strong{font-size:20px;font-weight:700}
 .sum{font-weight:600;color:#0B6446}
 .step{display:flex;align-items:center;flex:none;border:2px solid #14213D;border-radius:10px;overflow:hidden}
 .step.on{background:#FFF0C2}
@@ -103,7 +106,7 @@ img.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .step input{height:46px;border:0;background:none;text-align:right;font-size:18px;font-weight:700;padding:0;min-width:0;width:auto;outline:0}
 .step:focus-within{outline:3px solid #1B4FC4;outline-offset:1px}
 .unit s,.lineitem s{color:#55627A}
-.lineitem .t strong{font-weight:750}
+.lineitem .t strong{font-weight:700}
 .sh{display:flex;align-items:center;gap:12px}
 .mini{position:relative;isolation:isolate;width:60px;height:60px;flex:none;padding:0;border:0;border-bottom:4px solid;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .mini img.cut{height:50px}
@@ -131,14 +134,14 @@ img.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 textarea{width:100%;padding:12px;border:1.5px solid #8390A5;border-radius:10px;resize:vertical;font-weight:400}
 .total>span b{display:block}
 .total{gap:12px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font-size:17px}
-.total strong{white-space:nowrap;text-align:right;font-size:clamp(21px,6.4vw,28px);line-height:1;font-weight:750}
+.total strong{white-space:nowrap;text-align:right;font-size:clamp(21px,6.4vw,28px);line-height:1;font-weight:700}
 .done{background:#DFF1EA;justify-content:center}
 .done .in{padding:28px 24px;display:flex;flex-direction:column;gap:14px}
 .done h2{font-size:34px}
 .past{padding:14px 0;border-bottom:1px solid #D5DCE6}
 .past>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:18px;font-weight:700}
 .toast{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));z-index:9;max-width:440px;margin:0 auto;padding:14px 16px;border-radius:10px;background:#14213D;color:#fff;font-weight:600}
-@media(min-width:600px){.stand{height:200px}img.cut{height:182px}.pic img.cut{height:56px}}
+
 </style>
 </head>
 <body>
@@ -173,7 +176,9 @@ function toast(m) { clearTimeout(toastT); $('#toast').innerHTML = '<div class="t
 /* ---- products and cart ---- */
 const look = (catId) => { const c = S.data.categories.find((x) => x.id === catId); return LOOK[(c ? c.color : 0) % LOOK.length]; };
 const own = (p, s) => s && s.photo ? s : p;
-const pic = (p, thumb) => p.photo ? `<img class="${p.cut ? 'cut' : 'full'}" src="${e(BASE + '/storage/v1/object/public/cat-photos/' + (thumb ? 't_' : '') + p.photo)}" alt="${thumb ? '' : e(p.name)}" ${thumb ? 'loading="lazy" decoding="async"' : ''}>` : '<span class="nophoto">Photo coming soon</span>';
+const photoAt = (n) => e(BASE + '/storage/v1/object/public/cat-photos/' + n);
+/* The whole photo always shows. Space left at the sides is filled with a soft blur of the same photo. */
+const pic = (p, thumb) => p.photo ? `${p.cut ? '' : `<img class="haze" src="${photoAt('t_' + p.photo)}" alt="" ${thumb ? 'loading="lazy"' : ''}>`}<img class="${p.cut ? 'cut' : 'full'}" src="${photoAt((thumb ? 't_' : '') + p.photo)}" alt="${thumb ? '' : e(p.name)}" ${thumb ? 'loading="lazy" decoding="async"' : ''}>` : '<span class="nophoto">Photo coming soon</span>';
 /* One box per size. Bulk rate starts by itself at s.min pieces and then applies to all of them. */
 const isBulk = (s, q) => !!s.bulk && q >= s.min, rateOf = (s, q) => isBulk(s, q) ? s.bulk : s.rate;
 const num = (q) => (+q).toLocaleString('en-IN', { maximumFractionDigits: 3 });
