@@ -169,7 +169,7 @@ async function tryIt(fn, btn) {
 
 /* ---- screens ---- */
 const own = (p, z) => z && z.photo ? z : p.photo || z ? p : p.sizes.find((x) => x.photo) || p;
-const photoUrl = (n) => n.startsWith('blob:') ? n : BASE + '/storage/v1/object/public/cat-photos/' + n;
+const photoUrl = (n) => n.startsWith('blob:') ? n : n.includes('demo/') ? n.replace('t_', '') : BASE + '/storage/v1/object/public/cat-photos/' + n;
 const pic = (p, thumb) => p.photo ? `<img class="${p.photo_cut ? 'cut' : 'full'}" alt="" loading="lazy" src="${e(photoUrl((thumb && !p.photo.startsWith('blob:') ? 't_' : '') + p.photo))}">` : '';
 function signin(m) {
   $('#over').innerHTML = '';
@@ -341,7 +341,7 @@ async function saveP() {
 }
 /* A copied product shares its photo, so a photo is deleted only when nothing else uses it. */
 const photosOf = (p) => [p, ...p.sizes].map((x) => x.photo).filter(Boolean);
-function dropPhoto(n) { if (!S.products.some((p) => photosOf(p).includes(n))) call('DELETE', '/storage/v1/object/cat-photos', { prefixes: [n, 't_' + n] }).catch(() => {}); }
+function dropPhoto(n) { if (!n.startsWith('demo/') && !S.products.some((p) => photosOf(p).includes(n))) call('DELETE', '/storage/v1/object/cat-photos', { prefixes: [n, 't_' + n] }).catch(() => {}); }
 function shut() { S.ed = null; S.dirty = false; S.ph = {}; $('#over').innerHTML = ''; }
 
 /* ---- photo: make small, and cut away a plain background so the product stands on the shelf ---- */

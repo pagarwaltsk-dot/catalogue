@@ -12,7 +12,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:#fff;color:#14213D;font:16px/1.35 'Figtree',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+body{margin:0;background:#EEF1F5;color:#14213D;font:16px/1.35 'Figtree',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 h1,h2,h3,p{margin:0}
@@ -27,6 +27,7 @@ h1,h2{font-weight:700;line-height:1.1}
 .door{min-height:100%;display:flex;flex-direction:column}
 .wall{background:#DCE9F8;border-bottom:12px solid #1B4FC4;height:36vh;max-height:310px;min-height:170px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .wall img{flex:none;display:block}
+.door{background:#fff}
 .pane{width:100%;max-width:440px;margin:0 auto;padding:28px 20px 40px;display:flex;flex-direction:column;gap:14px}
 .pane h1{font-size:32px}
 .pane label{display:flex;flex-direction:column;gap:5px;font-weight:600}
@@ -40,39 +41,52 @@ h1,h2{font-weight:700;line-height:1.1}
 .name{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .name h1{font-size:23px}
 .link{border:0;background:none;min-height:44px;padding:0;color:#1B4FC4;font-weight:600;white-space:nowrap}
-.find{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border:2px solid #14213D;border-radius:10px}
+.find{display:flex;align-items:center;gap:10px;height:48px;padding:0 18px;border-radius:24px;background:#fff}
 .find:focus-within{outline:3px solid #1B4FC4;outline-offset:1px}
 .find input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:17px}
 .find input::-webkit-search-cancel-button{height:20px}
-.tabs{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none}
+.tabs{display:flex;gap:14px;margin:0 -16px;padding:8px 16px 10px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;min-height:44px;padding:0;border:0;border-bottom:4px solid transparent;background:none;color:#55627A;font-size:17px;font-weight:600}
-.tabs [aria-pressed=true]{color:#14213D;border-color:#14213D}
-.list{flex:1;min-height:0;overflow-y:auto;border-top:1px solid #D5DCE6;padding-bottom:100px}
+.tabs button{flex:none;width:68px;padding:0;border:0;background:none;color:#55627A;font-size:14px;line-height:1.15;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:7px}
+.dot{position:relative;isolation:isolate;width:60px;height:60px;border-radius:50%;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;box-shadow:0 0 0 3px #fff}
+.dot svg{align-self:center}
+.dot img.cut{width:74%;height:82%}
+.dot img.full{object-fit:cover}
+.cn{max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tabs [aria-pressed=true]{color:#14213D;font-weight:700}
+.tabs [aria-pressed=true] .dot{box-shadow:0 0 0 3px #FFC928,0 0 0 6px #14213D}
+.list{flex:1;min-height:0;overflow-y:auto;padding:4px 12px 110px}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 16px 0}
 .head h2{font-size:26px;}
-.shelf{display:grid}
-.item{display:flex;flex-direction:column;padding:0;border:0;background:none;text-align:left;min-width:0}
-.stand{position:relative;width:100%;aspect-ratio:4/5;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.shelf{display:grid;gap:12px}
+.item{display:flex;flex-direction:column;min-width:0;background:#fff;border-radius:18px;overflow:hidden;content-visibility:auto;contain-intrinsic-size:auto 370px}
+.hit{display:flex;flex-direction:column;padding:0;border:0;background:none;text-align:left;width:100%;flex:1}
+.stand{position:relative;width:100%;aspect-ratio:3/4;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .stand img{display:block}
-img.cut{width:84%;height:88%;object-fit:contain;object-position:50% 100%}
-img.cut{mix-blend-mode:multiply}
-.stand,.big,.pic{isolation:isolate}
+img.cut{width:84%;height:80%;margin-bottom:9%;object-fit:contain;object-position:50% 100%}
 img.full,img.haze{position:absolute;inset:0;width:100%;height:100%}
 img.full{object-fit:contain}
 img.haze{object-fit:cover;filter:blur(14px) brightness(.8);transform:scale(1.15)}
+img.cut{mix-blend-mode:multiply}
+.stand,.big,.pic,.mini{isolation:isolate}
 .nophoto{align-self:center;color:#55627A;font-size:14px}
-.edge{width:100%;height:10px;flex:none}
-.info{padding:0 12px 20px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-.tag{margin:-5px 0 7px;padding:4px 10px 3px;border:2px solid #14213D;border-radius:4px;background:#fff;font-size:19px;line-height:1.15;font-weight:700;position:relative}
+.info{padding:10px 12px 0;display:flex;flex-direction:column;gap:1px}
+.info b{font-size:17px;line-height:1.2;font-weight:700}
+.info .muted{font-size:14px}
+.buy{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;margin:4px 12px 10px}
+.tag{font-size:22px;line-height:1.1;font-weight:800;border-radius:6px}
+.tag{white-space:nowrap}
 .tag small{font-size:14px;font-weight:500}
-.tag.hot{background:#FFC928}
-.item b{font-size:17px;line-height:1.2;font-weight:600}
-.item .muted{font-size:14px}
-.new,.qty{position:absolute;top:10px;color:#fff;font-weight:700}
-.new,.qty{z-index:1}
-.new{left:12px;padding:3px 8px;border-radius:4px;background:#B3261E;font-size:13px}
-.qty{right:14px;height:28px;min-width:28px;padding:0 7px;border-radius:14px;background:#14213D;font-size:15px;display:flex;align-items:center;justify-content:center}
+.tag .fr{display:block;font-size:12px;color:#55627A;line-height:1}
+.tag .err{font-size:16px}
+.tag.hot{background:#FFC928;padding:3px 6px;margin-left:-6px}
+.plus{flex:none;min-width:44px;height:44px;padding:0 8px;border:0;border-radius:22px;background:#14213D;color:#fff;font-size:25px;font-weight:600;line-height:1}
+.plus.has{background:#0E7A56;font-size:17px;font-weight:700}
+.item>.step{margin:0 12px 12px;justify-content:space-between}
+.new{position:absolute;z-index:1;top:10px;left:10px;padding:3px 9px;border-radius:12px;background:#B3261E;color:#fff;font-size:13px;font-weight:700}
+.rib{position:absolute;z-index:1;top:0;right:10px;padding:8px 9px 14px;background:#FFC928;font-size:16px;line-height:1.1;font-weight:800;text-align:center;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 7px),0 100%)}
+.rib small{display:block;font-size:12px;font-weight:600}
+.rib.on{background:#0E7A56;color:#fff}
 .gone img{opacity:.4}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#14213D;color:#fff;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
 .bar>div{max-width:1208px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -108,8 +122,8 @@ img.haze{object-fit:cover;filter:blur(14px) brightness(.8);transform:scale(1.15)
 .unit s,.lineitem s{color:#55627A}
 .lineitem .t strong{font-weight:700}
 .sh{display:flex;align-items:center;gap:12px}
-.mini{position:relative;isolation:isolate;width:60px;height:60px;flex:none;padding:0;border:0;border-bottom:4px solid;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
-.mini img.cut{height:50px}
+.mini{position:relative;isolation:isolate;width:60px;height:60px;flex:none;padding:0;border:0;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.mini img.cut{height:50px;margin-bottom:4px}
 .mini .nophoto{display:none}
 #big{display:contents}
 .chips{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-bottom:12px}
@@ -126,8 +140,8 @@ img.haze{object-fit:cover;filter:blur(14px) brightness(.8);transform:scale(1.15)
 .title{flex:none;display:flex;align-items:center;gap:6px;padding:8px;border-bottom:1px solid #D5DCE6}
 .title h2{font-size:24px}
 .lineitem{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #D5DCE6;flex-wrap:wrap}
-.pic{position:relative;flex:none;width:64px;height:64px;border-bottom:5px solid;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
-.pic img.cut{height:56px}
+.pic{position:relative;flex:none;width:64px;height:64px;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.pic img.cut{height:56px;margin-bottom:4px}
 .lineitem{align-items:center}
 .lineitem .t{flex:1 1 110px;min-width:0;display:flex;flex-direction:column}
 .lineitem b{font-size:17px;line-height:1.2;font-weight:600}
@@ -176,7 +190,8 @@ function toast(m) { clearTimeout(toastT); $('#toast').innerHTML = '<div class="t
 /* ---- products and cart ---- */
 const look = (catId) => { const c = S.data.categories.find((x) => x.id === catId); return LOOK[(c ? c.color : 0) % LOOK.length]; };
 const own = (p, s) => s && s.photo ? s : p;
-const photoAt = (n) => e(BASE + '/storage/v1/object/public/cat-photos/' + n);
+/* Dummy photos (demo/…) sit beside this page; real ones are in Supabase. */
+const photoAt = (n) => e(n.includes('demo/') ? n.replace('t_', '') : BASE + '/storage/v1/object/public/cat-photos/' + n);
 /* The whole photo always shows. Space left at the sides is filled with a soft blur of the same photo. */
 const pic = (p, thumb) => p.photo ? `${p.cut ? '' : `<img class="haze" src="${photoAt('t_' + p.photo)}" alt="" ${thumb ? 'loading="lazy"' : ''}>`}<img class="${p.cut ? 'cut' : 'full'}" src="${photoAt((thumb ? 't_' : '') + p.photo)}" alt="${thumb ? '' : e(p.name)}" ${thumb ? 'loading="lazy" decoding="async"' : ''}>` : '<span class="nophoto">Photo coming soon</span>';
 /* One box per size. Bulk rate starts by itself at s.min pieces and then applies to all of them. */
@@ -243,28 +258,29 @@ function frame() {
     <div class="tabs" id="tabs"></div></div><div class="list" id="list"></div></div><div id="bar"></div>`;
   tabs(); list(); bar();
 }
+const face = (p) => p.photo ? p : p.sizes.find((x) => x.photo) || p;
 function tabs() {
-  const used = S.data.categories.filter((c) => S.data.products.some((p) => p.cat === c.id));
-  if (S.cat && S.cat !== 'new' && !used.some((c) => c.id === S.cat)) S.cat = '';
-  const has = S.data.products.some((p) => p.isNew); if (!has && S.cat === 'new') S.cat = '';
-  const x = $('#tabs').scrollLeft;
-  $('#tabs').innerHTML = [{ id: '', name: 'All' }, ...(has ? [{ id: 'new', name: 'New' }] : []), ...used].map((c) => `<button data-a="cat" data-id="${e(c.id)}" aria-pressed="${S.cat === c.id}">${e(c.name)}</button>`).join('');
+  const P = S.data.products, used = S.data.categories.filter((c) => P.some((p) => p.cat === c.id)), has = P.some((p) => p.isNew);
+  if (S.cat && S.cat !== 'new' && !used.some((c) => c.id === S.cat)) S.cat = ''; if (!has && S.cat === 'new') S.cat = '';
+  const dot = (xs, w) => { const p = xs.find((y) => face(y).photo); return `<span class="dot" style="background:${w}">${p ? pic(face(p), 1) : ''}</span>`; }, x = $('#tabs').scrollLeft;
+  const all = '<span class="dot" style="background:#fff"><svg width="28" height="28" viewBox="0 0 24 24" fill="#14213D" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>';
+  $('#tabs').innerHTML = [['', 'All', all], ...(has ? [['new', 'New', dot(P.filter((p) => p.isNew), '#FFF0C2')]] : []), ...used.map((c) => [c.id, c.name, dot(P.filter((p) => p.cat === c.id), LOOK[c.color % LOOK.length][0])])].map(([id, n, d]) => `<button data-a="cat" data-id="${e(id)}" aria-pressed="${S.cat === id}">${d}<span class="cn">${e(n)}</span></button>`).join('');
   $('#tabs').scrollLeft = x;
 }
 const cols = () => { const w = innerWidth; return w < 600 ? 2 : w < 900 ? 3 : w < 1100 ? 4 : 5; };
+function sizeLine(p) { const n = p.sizes.map((z) => z.name).filter(Boolean), t = n.join(', '); return n.length < 2 ? n[0] || '' : t.length <= 20 ? t : n.length + ' choices'; }
+/* One product, everything in one box. An item with one size can be ordered here; others open to choose the size. */
+function card(p) {
+  const z = p.sizes[0], one = p.sizes.length === 1, k = p.id + '|' + z.id, q = p.sizes.reduce((a, y) => r2(a + (S.cart[p.id + '|' + y.id] || 0)), 0), on = one && isBulk(z, q), low = Math.min(...p.sizes.map((y) => y.rate)), mix = p.sizes.some((y) => y.rate !== low), P = face(p);
+  return `<div class="item${p.out ? ' gone' : ''}" data-card="${e(p.id)}"><button class="hit" data-a="open" data-id="${e(p.id)}"><span class="stand" style="background:${look(p.cat)[0]}">${pic(P, 1)}${p.isNew ? '<span class="new">New</span>' : ''}${z.bulk && !p.out ? `<span class="rib${on ? ' on' : ''}"><small>${num(z.min)}+ ${e(p.base)}</small>${money(z.bulk)}</span>` : ''}</span><span class="info"><b>${e(p.name)}</b><span class="muted">${e(sizeLine(p)) || '&nbsp;'}</span></span></button>
+    <div class="buy"><span class="tag${S.hot.has(p.id) && !p.out ? ' hot' : ''}">${p.out ? '<span class="err">Out of stock</span>' : `${mix ? '<small class="fr">from</small>' : ''}${money(on ? z.bulk : low)}<small> /${e(per(p))}</small>`}</span>${p.out || (one && q) ? '' : `<button class="plus${q ? ' has' : ''}" ${one ? `data-a="more" data-k="${e(k)}"` : `data-a="open" data-id="${e(p.id)}"`} aria-label="Add ${e(p.name)}">${q ? num(q) : '+'}</button>`}</div>${one && q && !p.out ? stepper(k, q, p.name, p.base) : ''}</div>`;
+}
+function redraw(k) { const id = k.split('|')[0], n = document.querySelector(`[data-card="${CSS.escape(id)}"]`), p = S.data && S.data.products.find((x) => x.id === id); if (!n || !p) return; n.outerHTML = card(p); }
 function list() {
-  const words = S.q.toLowerCase().split(/\s+/).filter(Boolean), n = cols(), d = S.data;
-  const hay = (p) => [p.name, (d.categories.find((c) => c.id === p.cat) || {}).name, ...p.sizes.map((s) => s.name), ...[p, ...p.sizes].flatMap((z) => (z.details || []).flatMap((x) => [x.k, x.v]))].join(' ').toLowerCase();
-  const hit = d.products.filter((p) => (!S.cat || (S.cat === 'new' ? p.isNew : p.cat === S.cat)) && words.every((w) => hay(p).includes(w)));
-  const inCart = {}; for (const [k, q] of Object.entries(S.cart)) { const i = k.split('|')[0]; inCart[i] = r2((inCart[i] || 0) + q); }
-  $('#list').innerHTML = d.categories.map((c) => {
-    const items = hit.filter((p) => p.cat === c.id); if (!items.length) return '';
-    const [w, s] = LOOK[c.color % LOOK.length], pad = (n - items.length % n) % n;
-    return `<section><div class="head" style="background:${w}"><h2 style="color:${s}">${e(c.name)}</h2><span class="muted">${items.length} ${items.length === 1 ? 'item' : 'items'}</span></div><div class="shelf" style="grid-template-columns:repeat(${n},minmax(0,1fr))">` +
-      items.map((p) => { const z = p.sizes[0], P = p.photo ? p : own(p, p.sizes.find((x) => x.photo));
-        return `<button class="item${p.out ? ' gone' : ''}" data-a="open" data-id="${e(p.id)}"><span class="stand" style="background:${w}">${pic(P, 1)}${p.isNew ? '<span class="new">New</span>' : ''}${inCart[p.id] ? `<span class="qty">${inCart[p.id]}</span>` : ''}</span><span class="edge" style="background:${s}"></span><span class="info"><span class="tag${S.hot.has(p.id) && !p.out ? ' hot' : ''}">${p.out ? 'Out of stock' : money(z.rate) + `<small> /${e(per(p))}</small>`}</span><b>${e(p.name)}</b><span class="muted">${p.sizes.length > 1 ? 'From ' + e(z.name) + ', ' + p.sizes.length + ' sizes' : e(z.name)}</span>${z.bulk && !p.out ? `<span class="shelfbulk">Bulk ${money(z.bulk)}</span>` : ''}</span></button>`; }).join('') +
-      `<span aria-hidden="true"><span class="stand" style="background:${w}"></span><span class="edge" style="background:${s};display:block"></span></span>`.repeat(pad) + '</div></section>';
-  }).join('') || `<p style="padding:40px 24px;font-size:17px" class="muted">${d.products.length ? 'Nothing matches that. Try a shorter word.' : 'Products will appear here soon.'}</p>`;
+  const words = S.q.toLowerCase().split(/\s+/).filter(Boolean), d = S.data, at = {}; d.categories.forEach((c, i) => { at[c.id] = [i, c.name]; });
+  const hay = (p) => [p.name, (at[p.cat] || [])[1], ...p.sizes.map((s) => s.name), ...[p, ...p.sizes].flatMap((z) => (z.details || []).flatMap((x) => [x.k, x.v]))].join(' ').toLowerCase();
+  const hit = d.products.filter((p) => (!S.cat || (S.cat === 'new' ? p.isNew : p.cat === S.cat)) && words.every((w) => hay(p).includes(w))).sort((a, b) => (at[a.cat] || [99])[0] - (at[b.cat] || [99])[0]);
+  $('#list').innerHTML = hit.length ? `<div class="shelf" style="grid-template-columns:repeat(${cols()},minmax(0,1fr))">${hit.map(card).join('')}</div>` : `<p style="padding:40px 24px;font-size:17px" class="muted">${d.products.length ? 'Nothing matches that. Try a shorter word.' : 'Products will appear here soon.'}</p>`;
 }
 function bar() {
   const L = lines(); if (!$('#bar')) return;
@@ -277,14 +293,14 @@ function over() {
   if (S.view === 'item') {
     const p = S.data.products.find((x) => x.id === S.id); if (!p) { S.view = ''; o.innerHTML = ''; return; }
     const [w, s] = look(p.cat), L = lines(), many = p.sizes.some((z) => z.photo), big = p.sizes.find((z) => z.id === S.pic && z.photo) || (p.photo ? p : own(p, p.sizes.find((z) => z.photo)));
-    o.innerHTML = `<div class="over" role="dialog" aria-label="${e(p.name)}"><div class="scroll"><div class="big" style="background:${w}"><button class="icon" data-a="back" aria-label="Back to catalogue">${BACK}</button><span id="big">${pic(big)}</span></div><div style="height:12px;background:${s}"></div><div class="in body"><h2>${e(p.name)}</h2>${p.out ? '<p class="err" style="margin-top:14px;font-size:17px">Out of stock right now</p>' : ''}
-      ${p.sizes.map((z) => { const k = p.id + '|' + z.id, q = S.cart[k] || 0; return `<div class="size">${z.name || many ? `<div class="sh">${many ? `<button class="mini" data-a="pic" data-id="${e(z.id)}" aria-label="Show photo of ${e(z.name)}" style="background:${w};border-color:${s}">${pic(own(p, z), 1)}</button>` : ''}<h3>${e(z.name)}</h3></div>` : ''}
+    o.innerHTML = `<div class="over" role="dialog" aria-label="${e(p.name)}"><div class="scroll"><div class="big" style="background:${w}"><button class="icon" data-a="back" aria-label="Back to catalogue">${BACK}</button><span id="big">${pic(big)}</span></div><div class="in body"><h2>${e(p.name)}</h2>${p.out ? '<p class="err" style="margin-top:14px;font-size:17px">Out of stock right now</p>' : ''}
+      ${p.sizes.map((z) => { const k = p.id + '|' + z.id, q = S.cart[k] || 0; return `<div class="size">${z.name || many ? `<div class="sh">${many ? `<button class="mini" data-a="pic" data-id="${e(z.id)}" aria-label="Show photo of ${e(z.name)}" style="background:${w}">${pic(own(p, z), 1)}</button>` : ''}<h3>${e(z.name)}</h3></div>` : ''}
         <div class="unit"><div data-pr="${e(k)}">${priceH(p, z, q)}</div>${p.out ? '' : stepper(k, q, z.name || p.name, p.base)}</div>${z.step > 0 ? `<div class="muted" style="margin:-4px 0 8px">Sold in sets of ${num(z.step)} ${e(p.base)}</div>` : ''}<div data-more="${e(k)}">${moreH(p, z, q, k)}</div></div>`; }).join('')}
       </div></div><div class="foot"><div class="in"><button class="btn line" data-a="back">Add more items</button><button class="btn go" data-a="cart" id="ordbtn" ${L.length ? '' : 'hidden'}>Order ${about(L)}${money(sum(L))}</button></div></div></div>`;
   } else if (S.view === 'cart') {
     const L = lines();
     o.innerHTML = `<div class="over" role="dialog" aria-label="My order"><div class="title"><button class="icon" data-a="back" aria-label="Back">${BACK}</button><h2>My order</h2></div><div class="scroll"><div class="in" style="padding:0 16px 20px">${L.map((l) => { const [w, s] = look(l.p.cat);
-      const P = own(l.p, l.s); return `<div class="lineitem"><span class="pic" style="background:${w};border-color:${s}">${P.photo ? pic(P, 1) : ''}</span><span class="t"><b>${e(l.p.name)}${l.s.name ? ', ' + e(l.s.name) : ''}</b><span data-pr="${e(l.k)}">${priceH(l.p, l.s, l.q)}</span></span>${stepper(l.k, l.q, l.p.name, l.p.base)}</div>`; }).join('') || '<p style="padding:24px 0;font-size:17px">Your order is empty. Go back and choose something.</p>'}
+      const P = own(l.p, l.s); return `<div class="lineitem"><span class="pic" style="background:${w}">${P.photo ? pic(P, 1) : ''}</span><span class="t"><b>${e(l.p.name)}${l.s.name ? ', ' + e(l.s.name) : ''}</b><span data-pr="${e(l.k)}">${priceH(l.p, l.s, l.q)}</span></span>${stepper(l.k, l.q, l.p.name, l.p.base)}</div>`; }).join('') || '<p style="padding:24px 0;font-size:17px">Your order is empty. Go back and choose something.</p>'}
       ${L.length ? `<label style="display:block;margin-top:18px;font-weight:600">Note for the shop<textarea id="note" rows="2" maxlength="500" placeholder="Transport name, colour, delivery day" style="margin-top:6px">${e(S.note)}</textarea></label>` : ''}</div></div>
       <div class="foot"><div class="in" style="display:block"><div class="total"><span>Total <b id="qty">${e(qtyOf(L))}</b></span><strong id="tot">${about(L)}${money(sum(L))}</strong></div>${about(L) ? '<p class="muted" style="margin:-4px 0 12px">Items with a per kg rate are weighed when packed. The final amount will show in My orders.</p>' : ''}<button class="btn go" data-a="place" ${L.length && !S.busy ? '' : 'disabled'}>${S.busy ? 'Placing order…' : 'Place order'}</button></div></div></div>`;
   } else if (S.view === 'done') {
@@ -360,7 +376,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'back') history.back();
   else if (a === 'home') history.go(-((history.state && history.state.depth) || 1));
   else if (a === 'cat') { S.cat = b.dataset.id; tabs(); list(); $('#list').scrollTop = 0; }
-  else if (a === 'less' || a === 'more') { const k = b.dataset.k, [, z] = find(k); if (!z) return; put(k, (S.cart[k] || 0) + (a === 'more' ? 1 : -1) * (z.step || 1)); showPic(k); patch(); }
+  else if (a === 'less' || a === 'more') { const k = b.dataset.k, [, z] = find(k); if (!z) return; put(k, (S.cart[k] || 0) + (a === 'more' ? 1 : -1) * (z.step || 1)); showPic(k); patch(); if (!S.view) { redraw(k); const n = document.querySelector(`#list [data-a=${a}][data-k="${CSS.escape(k)}"]`); if (n) n.focus({ preventScroll: true }); } }
   else if (a === 'place') place();
   else if (a === 'orders') orders();
   else if (a === 'again') { let miss = 0; for (const l of S.orders[b.dataset.i].lines) { const k = l.p + '|' + l.s, [p, z] = find(k); if (z && !p.out) put(k, whole(p, z, r2(l.q * (l.n || 1)))); else miss++; } go('cart', '', true); toast(miss ? miss + ' of these items are not available now.' : 'Added at today’s prices.'); }
@@ -374,7 +390,7 @@ document.addEventListener('input', (ev) => {
   else if (t.dataset.q) { t.value = t.value.replace(find(t.dataset.q)[0]?.base === 'kg' ? /[^\d.]/g : /\D/g, '').slice(0, 8); put(t.dataset.q, t.value); patch(); }
 });
 document.addEventListener('focusin', (ev) => { if (ev.target.dataset.q) ev.target.select(); });
-document.addEventListener('focusout', (ev) => { const t = ev.target, k = t.dataset.q; if (!k || !S.data) return; const [p, z] = find(k), q = S.cart[k] || 0; if (z && q) { const w = whole(p, z, q); if (w !== q) { put(k, w); toast(`Sold in sets of ${num(z.step)} ${p.base}. Changed to ${num(w)}.`); /* later, so a tap on another button is not lost */ setTimeout(patch, 250); } } t.value = S.cart[k] || 0; });
+document.addEventListener('focusout', (ev) => { const t = ev.target, k = t.dataset.q; if (!k || !S.data) return; const [p, z] = find(k), q = S.cart[k] || 0; if (z && q) { const w = whole(p, z, q); if (w !== q) { put(k, w); toast(`Sold in sets of ${num(z.step)} ${p.base}. Changed to ${num(w)}.`); /* later, so a tap on another button is not lost */ setTimeout(patch, 250); } } t.value = S.cart[k] || 0; if (!S.view) setTimeout(() => { if (!S.view && !(document.activeElement && document.activeElement.dataset.q === k)) redraw(k); }, 250); });
 function showPic(k) { const [p, z] = find(k); if (!z || !z.photo || S.view !== 'item' || S.pic === z.id) return; S.pic = z.id; $('#big').innerHTML = pic(z); }
 document.addEventListener('submit', async (ev) => {
   if (ev.target.id !== 'signin') return; ev.preventDefault();
