@@ -24,17 +24,31 @@ h1,h2{font-weight:700;line-height:1.1}
 .icon{width:46px;height:46px;flex:none;border:0;border-radius:23px;background:#fff;display:flex;align-items:center;justify-content:center;padding:0}
 .muted{color:#55627A}
 /* sign in */
-.door{min-height:100%;display:flex;flex-direction:column}
-.wall{background:#DCE9F8;border-bottom:12px solid #1B4FC4;height:36vh;max-height:310px;min-height:170px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
-.wall img{flex:none;display:block}
-.door{background:#fff}
+.door{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#fff}
+/* the rings are the rim of a thali seen from above */
+.field{position:relative;display:flex;flex-direction:column;gap:clamp(36px,9vh,84px);padding:16px 20px 62px;overflow:hidden;background:#FFC928 repeating-radial-gradient(circle at 100% 112%,#FFC928 0 46px,#FBBF12 47px 50px)}
+.field .langs button{flex:0 1 auto;border-color:#14213D;background:#FFC928}
+.field .langs [aria-pressed=true]{background:#14213D}
+.mark{min-height:1em;font-size:92px;line-height:.95;font-weight:800;letter-spacing:-.045em;margin-left:-.045em;overflow-wrap:anywhere}
+.mark.mid{font-size:52px;letter-spacing:-.03em}
+.field p{margin-top:12px;max-width:22em;font-size:19px;font-weight:600;line-height:1.3}
 .pane{width:100%;max-width:440px;margin:0 auto;padding:28px 20px 40px;display:flex;flex-direction:column;gap:14px}
-.pane h1{font-size:32px}
-.pane label{display:flex;flex-direction:column;gap:5px;font-weight:600}
-.pane input{height:56px;width:100%;padding:0 14px;border:1.5px solid #8390A5;border-radius:10px;font-size:22px;font-weight:600}
+.sheet{flex:1;position:relative;margin-top:-28px;background:#fff;border-radius:28px 28px 0 0}
+.pane h1,.pane h2{font-size:30px}
+.pane label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+.tel{display:flex;align-items:center;height:60px;border:2px solid #8390A5;border-radius:12px;font-size:23px}
+.tel:focus-within{border-color:#14213D}
+.tel i{padding:0 12px 0 14px;font-style:normal;color:#55627A}
+.tel input{flex:1;min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;background:none;font-size:23px;font-weight:700;letter-spacing:.03em}
+.tel svg{flex:none;margin-right:14px;visibility:hidden}.tel.ok svg{visibility:visible}
+/* one real input lies over six boxes, so paste and the phone's own code filling work */
+.code{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.code i{display:flex;align-items:center;justify-content:center;height:60px;border:2px solid #8390A5;border-radius:12px;font-style:normal;font-size:26px;font-weight:700}
+.code input{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;opacity:0;font-size:23px}
+.code:focus-within .at{border-color:#14213D;box-shadow:inset 0 -4px #FFC928}
+.code.no i{border-color:#B3261E}
+@media(min-width:900px){.door{display:grid;grid-template-columns:1.1fr 1fr}.field{justify-content:space-between;padding:32px 48px 56px}.mark{font-size:min(15vw,220px)}.mark.mid{font-size:min(7vw,100px)}.field p{font-size:24px}.sheet{display:flex;flex-direction:column;justify-content:center;margin:0;border-radius:0}}
 .err{color:#B3261E;font-weight:600}
-.shut{background:#E7EAEE;border-bottom-color:#46546A;height:46vh;max-height:420px}
-.shutter{width:210px;height:72%;border:6px solid #46546A;border-bottom:0;background:repeating-linear-gradient(180deg,#C9D0D9 0 18px,#B4BDC9 18px 21px);display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px}
 /* shop */
 .shop{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1240px;margin:0 auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -224,7 +238,8 @@ const r2 = (n) => Math.round(n * 100 + 1e-6) / 100;
 const store = { get(k) { try { return localStorage.getItem('cat_' + k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem('cat_' + k) : localStorage.setItem('cat_' + k, v); } catch {} } };
 const BACK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const BIN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
-const S = { ask: '', all: new Set(), token: store.get('token'), data: null, q: '', cat: '', view: '', id: '', cart: {}, note: '', hot: new Set(), show: new Set(), pic: '', orders: null, last: null, busy: false, err: '', phone: '' };
+const S = { ask: '', shop: null, all: new Set(), token: store.get('token'), data: null, q: '', cat: '', view: '', id: '', cart: {}, note: '', hot: new Set(), show: new Set(), pic: '', orders: null, last: null, busy: false, err: '', phone: store.get('phone') || '' };
+try { S.shop = JSON.parse(store.get('shop')); } catch {}
 try { const c = JSON.parse(store.get('cart') || '{}'); if (c && typeof c === 'object') S.cart = c; } catch {}
 
 /* ---- language: the words are in lang.js. T is for our own sentences, N for names the shop typed. ---- */
@@ -243,11 +258,12 @@ function N(s, l = LANG) {
 }
 const ab = () => T('about') + ' ';
 const langs = () => TONGUES.length < 2 ? '' : `<div class="langs" role="group" aria-label="${T('Language')}">${TONGUES.map(([l, n]) => `<button type="button" data-a="lang" data-l="${l}" lang="${l}" aria-pressed="${l === LANG}">${n}</button>`).join('')}</div>`;
+function keepDoor() { const f = $('#signin'), c = f.code.value; S.phone = f.phone.value; S.err = ''; door(); $('#signin').code.value = c; boxes(); }
 function setLang(l) {
   LANG = l; store.set('lang', l); document.documentElement.lang = l; $('#toast').innerHTML = '';
   if (S.data) { document.title = T('{0} catalogue', S.data.shop.name); tabs(); list(); bar(); over(); }
   else if ($('.shut')) door('closed');
-  else if ($('#signin')) { const f = $('#signin'), c = f.code.value; S.phone = f.phone.value; S.err = ''; door(); $('#signin').code.value = c; }
+  else if ($('#signin')) keepDoor();
   const b = $(`[data-l=${l}]`); if (b) b.focus();
 }
 
@@ -318,17 +334,25 @@ function door(kind) {
   S.data = null; S.view = ''; $('#over').innerHTML = '';
   const shop = S.shop || { name: '', phone: '' };
   document.title = T('{0} catalogue', shop.name || '').trim();
+  const field = (line) => `<div class="field">${langs()}<div><h1 class="mark${(shop.name || '').length > 8 ? ' mid' : ''}">${e(shop.name) || '&nbsp;'}</h1>${line ? `<p>${line}</p>` : ''}</div></div>`;
+  if (kind === 'wait') { $('#app').innerHTML = `<div class="door">${field('')}<div class="sheet"></div></div>`; return; }
   if (kind === 'closed') {
-    $('#app').innerHTML = `<div class="door"><div class="wall shut"><div class="shutter"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#FFC928"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div></div>
-    <div class="pane">${langs()}<h1>${T('This catalogue is closed for your number')}</h1><p class="muted">${T('Ask {0} to add you again. The same link will then open.', e(shop.name || T('the shop')))}</p>${shop.phone ? `<a class="btn dark" href="tel:${e(shop.phone)}">${T('Call the shop')}</a>` : ''}<button class="btn line" data-a="other">${T('Use another number')}</button></div></div>`;
+    $('#app').innerHTML = `<div class="door shut">${field('')}<div class="sheet"><div class="pane"><h2>${T('This catalogue is closed for your number')}</h2><p class="muted">${T('Ask {0} to add you again. The same link will then open.', e(shop.name || T('the shop')))}</p>${shop.phone ? `<a class="btn dark" href="tel:${e(shop.phone)}">${T('Call the shop')}</a>` : ''}<button class="btn line" data-a="other">${T('Use another number')}</button></div></div></div>`;
     return;
   }
-  $('#app').innerHTML = `<div class="door"><div class="wall"><img alt="" width="100" height="100" style="margin:0 0px -5px" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22 width=%22400%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g0%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%230A5439%22/%3E%3Cstop offset=%22.22%22 stop-color=%22%235CC79A%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%2312875B%22/%3E%3Cstop offset=%221%22 stop-color=%22%230A5439%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M42 236 q-24 4 -20 24 q4 14 34 8%22 fill=%22none%22 stroke=%22%230A5439%22 stroke-width=%2213%22/%3E%3Cpath d=%22M358 236 q24 4 20 24 q-4 14 -34 8%22 fill=%22none%22 stroke=%22%230A5439%22 stroke-width=%2213%22/%3E%3Cpath d=%22M34 232 L82 362.9879518072289 A118 27.012048192771083 0 0 0 318 362.9879518072289 L366 232 Z%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22232%22 rx=%22166%22 ry=%2238%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22234%22 rx=%22157%22 ry=%2232%22 fill=%22%230C6343%22/%3E%3Cpath d=%22M35.82278481012659 238 A164.1772151898734 38 0 0 0 364.17721518987344 238%22 fill=%22none%22 stroke=%22%230b1b33%22 stroke-opacity=%22.28%22 stroke-width=%223%22/%3E%3Cpath d=%22M35.82278481012659 242 A164.1772151898734 38 0 0 0 364.17721518987344 242%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.4%22 stroke-width=%223%22/%3E%3C/svg%3E"><img alt="" width="200" height="200" style="margin:0 -34px -5px" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22 width=%22400%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g0%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23173F95%22/%3E%3Cstop offset=%22.22%22 stop-color=%22%236FA4F7%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%232766DB%22/%3E%3Cstop offset=%221%22 stop-color=%22%23173F95%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22g1%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%2396211A%22/%3E%3Cstop offset=%22.22%22 stop-color=%22%23FF8A78%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23DC3B2E%22/%3E%3Cstop offset=%221%22 stop-color=%22%2396211A%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M88 112 L88 366.0 A112 24.0 0 0 0 312 366.0 L312 112 Z%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22112%22 rx=%22112%22 ry=%2224%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22114%22 rx=%22103%22 ry=%2218%22 fill=%22%2396211A%22/%3E%3Cpath d=%22M88.0 170 A112.0 24 0 0 0 312.0 170%22 fill=%22none%22 stroke=%22%230b1b33%22 stroke-opacity=%22.28%22 stroke-width=%223%22/%3E%3Cpath d=%22M88.0 174 A112.0 24 0 0 0 312.0 174%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.4%22 stroke-width=%223%22/%3E%3Cpath d=%22M88.0 290 A112.0 24 0 0 0 312.0 290%22 fill=%22none%22 stroke=%22%230b1b33%22 stroke-opacity=%22.28%22 stroke-width=%223%22/%3E%3Cpath d=%22M88.0 294 A112.0 24 0 0 0 312.0 294%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.4%22 stroke-width=%223%22/%3E%3Cpath d=%22M78 86 V112 A122 27 0 0 0 322 112 V86 Z%22 fill=%22url(%23g1)%22/%3E%3Cellipse cx=%22200%22 cy=%2286%22 rx=%22122%22 ry=%2227%22 fill=%22url(%23g1)%22/%3E%3Cellipse cx=%22200%22 cy=%2283%22 rx=%2296%22 ry=%2219%22 fill=%22%23ffffff%22 opacity=%22.22%22/%3E%3Cpath d=%22M160 80 C165 52,235 52,240 80%22 fill=%22none%22 stroke=%22%2396211A%22 stroke-width=%2211%22 stroke-linecap=%22round%22/%3E%3C/svg%3E"><img alt="" width="84" height="84" style="margin:0 -6px -5px" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22 width=%22400%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g0%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23BE8204%22/%3E%3Cstop offset=%22.22%22 stop-color=%22%23FFE27A%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23F5B51B%22/%3E%3Cstop offset=%221%22 stop-color=%22%23BE8204%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M286 208 C370 196,372 330,274 326%22 fill=%22none%22 stroke=%22%23D3960C%22 stroke-width=%2222%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M102 186 L122 370.8979591836735 A78 19.102040816326532 0 0 0 278 370.8979591836735 L298 186 Z%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22186%22 rx=%2298%22 ry=%2224%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22188%22 rx=%2289%22 ry=%2218%22 fill=%22%23C98C08%22/%3E%3Cpath d=%22M102.58823529411765 192 A97.41176470588235 24 0 0 0 297.4117647058823 192%22 fill=%22none%22 stroke=%22%230b1b33%22 stroke-opacity=%22.28%22 stroke-width=%223%22/%3E%3Cpath d=%22M102.58823529411765 196 A97.41176470588235 24 0 0 0 297.4117647058823 196%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.4%22 stroke-width=%223%22/%3E%3C/svg%3E"><img alt="" width="124" height="124" style="margin:0 -20px -5px" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22 width=%22400%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g0%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%237C8794%22/%3E%3Cstop offset=%22.22%22 stop-color=%22%23FFFFFF%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23B9C2CC%22/%3E%3Cstop offset=%221%22 stop-color=%22%237C8794%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M106 172 V230 A94 17 0 0 0 294 230 V172 Z%22 fill=%22url(%23g0)%22/%3E%3Cpath d=%22M102 166 V178 A98 18 0 0 0 298 178 V166 Z%22 fill=%22%23E6EAEE%22/%3E%3Cpath d=%22M102 178 A98 18 0 0 0 298 178%22 fill=%22none%22 stroke=%22%238D98A5%22 stroke-width=%222%22/%3E%3Cpath d=%22M106 246 V304 A94 17 0 0 0 294 304 V246 Z%22 fill=%22url(%23g0)%22/%3E%3Cpath d=%22M102 240 V252 A98 18 0 0 0 298 252 V240 Z%22 fill=%22%23E6EAEE%22/%3E%3Cpath d=%22M102 252 A98 18 0 0 0 298 252%22 fill=%22none%22 stroke=%22%238D98A5%22 stroke-width=%222%22/%3E%3Cpath d=%22M106 320 V378 A94 17 0 0 0 294 378 V320 Z%22 fill=%22url(%23g0)%22/%3E%3Cpath d=%22M102 314 V326 A98 18 0 0 0 298 326 V314 Z%22 fill=%22%23E6EAEE%22/%3E%3Cpath d=%22M102 326 A98 18 0 0 0 298 326%22 fill=%22none%22 stroke=%22%238D98A5%22 stroke-width=%222%22/%3E%3Cpath d=%22M102 166 C106 128,294 128,298 166 A98 18 0 0 1 102 166%22 fill=%22url(%23g0)%22/%3E%3Cpath d=%22M92 340 V130 C92 82,308 82,308 130 V340%22 fill=%22none%22 stroke=%22%2366717E%22 stroke-width=%2210%22/%3E%3Crect x=%2282%22 y=%22190%22 width=%2220%22 height=%2262%22 rx=%226%22 fill=%22%234C5765%22/%3E%3Crect x=%22298%22 y=%22190%22 width=%2220%22 height=%2262%22 rx=%226%22 fill=%22%234C5765%22/%3E%3Crect x=%22168%22 y=%2286%22 width=%2264%22 height=%2216%22 rx=%228%22 fill=%22%234C5765%22/%3E%3C/svg%3E"></div><form class="pane" id="signin">${langs()}<h1>${T('{0} catalogue', e(shop.name))}</h1>
-    <p class="muted">${T('Enter your mobile number and the code the shop sent you. You need the code only the first time on this phone.')}</p>
-    <label>${T('Mobile number')}<input name="phone" inputmode="numeric" autocomplete="tel-national" maxlength="16" required value="${e(S.phone)}"></label>
-    <label>${T('Code')}<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></label>
+  $('#app').innerHTML = `<div class="door">${field(T('See today’s rates and place your order.'))}<div class="sheet"><form class="pane" id="signin" novalidate>
+    <label>${T('Mobile number')}<span class="tel"><i>+91</i><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16" value="${e(S.phone)}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E7A56" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg></span></label>
+    <label>${T('6-digit code from the shop')}<span class="code"><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">${'<i></i>'.repeat(6)}</span></label>
     <p class="err" role="alert" ${S.err ? '' : 'hidden'}>${e(S.err)}</p>
-    <button class="btn go">${T('Open catalogue')}</button>${shop.phone ? `<p class="muted">${T('No code?')} <a href="tel:${e(shop.phone)}" style="color:#1B4FC4;font-weight:600">${T('Call the shop')}</a></p>` : ''}</form></div>`;
+    <button class="btn dark">${T('Open catalogue')}</button><p class="muted">${T('You need the code only the first time on this phone.')}</p>${shop.phone ? `<p class="muted">${T('No code?')} <a href="tel:${e(shop.phone)}" style="color:#1B4FC4;font-weight:600">${T('Call the shop')}</a></p>` : ''}</form></div></div>`;
+  boxes();
+}
+/* Shows the typed code in its six boxes and ticks a full mobile number. */
+const ten = (v) => { const d = v.replace(/\D/g, ''); return d.length > 10 ? d.slice(-10) : d; };
+function boxes() {
+  const f = $('#signin'); if (!f) return; const v = f.code.value;
+  $('.tel', f).classList.toggle('ok', ten(f.phone.value).length === 10);
+  f.querySelectorAll('.code i').forEach((b, i) => { b.textContent = v[i] || ''; b.classList.toggle('at', i === Math.min(v.length, 5)); });
 }
 function frame() {
   const d = S.data; document.title = T('{0} catalogue', d.shop.name);
@@ -502,11 +526,17 @@ document.addEventListener('click', (ev) => {
   else if (a === 'undo') { const u = S.undo; S.undo = null; $('#toast').innerHTML = ''; if (u) u(); }
   else if (a === 'again') { let miss = 0; for (const l of S.orders[b.dataset.i].lines) { const k = l.p + '|' + l.s, [p, z] = find(k); if (z && !p.out) put(k, whole(p, z, r2(l.q * (l.n || 1)))); else miss++; } go('cart', '', true); toast(miss ? T('{0} of these items are not available now.', miss) : T('Added at today’s prices.')); }
   else if (a === 'retry') start();
-  else if (a === 'other' || a === 'signout') { rpc('cat_logout', { p_token: S.token }).catch(() => {}); S.token = null; S.cart = {}; S.orders = null; store.set('token', null); store.set('cart', null); store.set('key', null); S.err = ''; door(); }
+  else if (a === 'other' || a === 'signout') { rpc('cat_logout', { p_token: S.token }).catch(() => {}); S.token = null; S.cart = {}; S.orders = null; S.phone = ''; store.set('phone', null); store.set('token', null); store.set('cart', null); store.set('key', null); S.err = ''; door(); }
 });
 document.addEventListener('input', (ev) => {
   const t = ev.target;
-  if (t.id === 'q') { S.q = t.value; list(); $('#list').scrollTop = 0; }
+  if (t.form && t.form.id === 'signin') {
+    const f = t.form; t.value = t.name === 'phone' ? t.value.replace(/\D/g, '').replace(/^(0|91)(?=\d{10}$)/, '') : t.value.replace(/\D/g, '').slice(0, 6);
+    $('.err', f).hidden = true; $('.code', f).classList.remove('no'); boxes();
+    if (t.name === 'phone' && ten(t.value).length === 10 && !f.code.value) f.code.focus();
+    else if (f.code.value.length === 6 && ten(f.phone.value).length === 10 && t.name === 'code') f.requestSubmit();
+  }
+  else if (t.id === 'q') { S.q = t.value; list(); $('#list').scrollTop = 0; }
   else if (t.id === 'note') { S.note = t.value; store.set('key', null); }
   else if (t.dataset.q) { t.value = t.value.replace(find(t.dataset.q)[0]?.base === 'kg' ? /[^\d.]/g : /\D/g, '').slice(0, 8); put(t.dataset.q, t.value); patch(); }
 });
@@ -517,14 +547,22 @@ document.addEventListener('focusin', (ev) => { if (ev.target.dataset.q) { ev.tar
 document.addEventListener('focusout', (ev) => { const t = ev.target, k = t.dataset.q; if (!k || !S.data) return; const [p, z] = find(k), q = S.cart[k] || 0; if (z && q) { const w = whole(p, z, q); if (w !== q) { put(k, w); toast(T('Sold in sets of {0} {1}. Changed to {2}.', num(z.step), N(p.base), num(w))); /* later, so a tap on another button is not lost */ setTimeout(patch, 250); } } t.value = S.cart[k] || 0; if (!S.view) setTimeout(() => { if (!S.view && !(document.activeElement && document.activeElement.dataset.q === k)) redraw(k); }, 250); });
 function showPic(k) { const [p, z] = find(k); if (!z || !z.photo || S.view !== 'item' || S.pic === z.id) return; S.pic = z.id; $('#big').innerHTML = bigH(z); ring(); }
 function ring() { document.querySelectorAll('.mini').forEach((m) => m.setAttribute('aria-pressed', m.dataset.id === S.pic)); }
+/* Pasting the shop's whole message fills both the number and the code. */
+document.addEventListener('paste', (ev) => {
+  const f = ev.target.form; if (!f || f.id !== 'signin') return; const x = ev.clipboardData.getData('text'), n = x.match(/(?:^|\D)([6-9]\d{9})(?!\d)/), c = x.match(/(?:^|\D)(\d{6})(?!\d)/);
+  if (!n || !c) return; ev.preventDefault(); f.phone.value = n[1]; f.code.value = c[1]; boxes(); f.requestSubmit();
+});
 document.addEventListener('submit', async (ev) => {
   if (ev.target.id !== 'signin') return; ev.preventDefault();
-  const f = ev.target, b = $('.btn', f), say = (m) => { const p = $('.err', f); p.textContent = m; p.hidden = false; b.disabled = false; b.textContent = T('Open catalogue'); };
-  b.disabled = true; b.textContent = T('Opening…'); S.phone = f.phone.value;
+  const f = ev.target, b = $('.btn', f), say = (m, at) => { const p = $('.err', f); p.textContent = m; p.hidden = false; if (at) at.focus(); b.disabled = false; b.textContent = T('Open catalogue'); };
+  if (b.disabled) return;
+  if (ten(f.phone.value).length !== 10) return say(T('Enter your 10-digit mobile number.'), f.phone);
+  if (f.code.value.length !== 6) return say(T('Enter the 6-digit code from the shop.'), f.code);
+  b.disabled = true; b.textContent = T('Opening…'); S.phone = ten(f.phone.value); store.set('phone', S.phone);
   try {
     const r = await rpc('cat_login', { p_phone: f.phone.value, p_code: f.code.value });
     if (r.error === 'closed') return door('closed');
-    if (r.error) return say(T('This number and code do not match. After 5 wrong tries, wait 15 minutes.'));
+    if (r.error) { f.code.value = ''; boxes(); $('.code', f).classList.add('no'); } if (r.error) return say(T('This number and code do not match. After 5 wrong tries, wait 15 minutes.'), f.code);
     S.token = r.token; store.set('token', r.token); S.err = ''; history.replaceState({ view: '', depth: 0 }, ''); await load();
   } catch { say(T('No reply. Check your internet and try again.')); }
 });
@@ -532,8 +570,8 @@ let wide = cols(); addEventListener('resize', () => { if (cols() !== wide) { wid
 async function start() {
   if (!/^https?:\/\//.test(BASE) || !KEY || KEY.startsWith('PASTE')) { $('#app').innerHTML = '<div class="pane"><h1>Almost ready</h1><p>Open config.js on GitHub and paste your Supabase project URL and publishable key.</p></div>'; return; }
   history.replaceState({ view: '', depth: 0 }, '');
-  if (!S.shop) rpc('cat_shop_card').then((s) => { S.shop = s; if (!S.data && $('#signin')) { S.phone = $('#signin').phone.value; const c = $('#signin').code.value; door(); $('#signin').code.value = c; } else if (!S.data && $('.shut')) door('closed'); }).catch(() => {});
-  if (S.token) await load(); else door();
+  if (!S.data) rpc('cat_shop_card').then((x) => { const same = JSON.stringify(x) === JSON.stringify(S.shop); S.shop = x; store.set('shop', JSON.stringify(x)); if (S.data || same) return; if ($('.shut')) door('closed'); else if ($('#signin')) { const at = document.activeElement.name; keepDoor(); if (at) $('#signin')[at]?.focus(); } }).catch(() => {});
+  if (S.token) { door('wait'); await load(); } else door();
 }
 start();
 </script>
