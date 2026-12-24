@@ -138,6 +138,11 @@ img.cut{mix-blend-mode:multiply}
 .mini img.cut{height:50px;margin-bottom:4px}
 .mini .nophoto{display:none}
 #big{display:contents}
+.big.lock{flex:none;height:36vh;max-height:360px;box-shadow:0 6px 14px rgba(20,33,61,.12);z-index:1}
+@media(max-height:520px){.big.lock{height:30vh}}
+.which{position:absolute;z-index:1;left:50%;bottom:10px;transform:translateX(-50%);padding:4px 14px;border-radius:16px;background:rgba(20,33,61,.86);color:#fff;font-weight:700;white-space:nowrap}
+.big.lock img.cut{height:84%;margin-bottom:48px;max-height:calc(100% - 60px)}
+.mini[aria-pressed=true]{box-shadow:0 0 0 3px #FFC928,0 0 0 5px #14213D}
 .chips{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-bottom:12px}
 .bulk,.det{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:0;background:none;font-weight:700}
 .bulk{padding:0 14px;border-radius:22px;background:#FFC928}.bulk.on{background:#0E7A56;color:#fff}
@@ -238,6 +243,7 @@ const qtyOf = (L) => totals(L.map((l) => ({ base: l.p.base, q: l.q, byw: l.p.byw
 const CH = (up) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${up ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg>`;
 const priceH = (p, s, q) => `${isBulk(s, q) ? `<s>${money(s.rate)}</s> ` : ''}<strong>${money(rateOf(s, q))}</strong> <span class="muted">per ${e(per(p))}</span><div class="sum">${sumText(p, s, q)}</div>`;
 const specsOf = (p, s, q) => [...(p.byw ? [{ k: 'Weight of 1 ' + p.base, v: 'about ' + kgs(s.kg) }, ...(q ? [{ k: 'Total weight', v: 'about ' + kgs(q * s.kg) }] : [])] : []), ...(s.details || []), ...p.details];
+const bigH = (x) => pic(x) + (x.kg !== undefined && x.name ? `<span class="which">${e(x.name)}</span>` : '');
 function moreH(p, s, q, k) {
   const b = S.show.has('b' + k), d = S.show.has('d' + k), x = specsOf(p, s, q), on = isBulk(s, q); if (!s.bulk && !x.length) return '';
   return `<div class="chips">${s.bulk ? `<button class="bulk${on ? ' on' : ''}" data-a="show" data-k="b${e(k)}" aria-expanded="${b}">Bulk rate ${money(s.bulk)}${on ? ' applied' : ''} ${CH(b)}</button>` : ''}${x.length ? `<button class="det" data-a="show" data-k="d${e(k)}" aria-expanded="${d}">Details ${CH(d)}</button>` : ''}</div>` +
@@ -279,7 +285,7 @@ function groups() {
 function tabs() {
   const gs = groups(); let g = gs.find((x) => x[0] === S.cat); if (!g) { S.cat = ''; g = gs[0]; }
   const t = $('#top'), glass = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
-  if (S.find) { if (!$('#q')) t.innerHTML = `<label class="find">${glass}<input id="q" type="search" enterkeyhint="search" aria-label="Search products" placeholder="${S.cat ? 'Search in ' + e(g[1]) : 'Search products'}" autocomplete="off" value="${e(S.q)}"></label><button class="ic" data-a="nofind" aria-label="Close search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`; return; }
+  if (S.find) { if (!$('#q')) t.innerHTML = `<label class="find">${glass}<input id="q" type="search" enterkeyhint="search" aria-label="Search products" placeholder="Search all items" autocomplete="off" value="${e(S.q)}"></label><button class="ic" data-a="nofind" aria-label="Close search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`; return; }
   t.innerHTML = `<button class="pick" data-a="cats" aria-haspopup="dialog">${g[2]}<b>${e(g[1])}</b>${CH(false)}</button><button class="ic" data-a="find" aria-label="Search products">${glass}</button><button class="mine" data-a="orders">My orders</button>`;
 }
 const cols = () => { const w = innerWidth; return w < 600 ? 2 : w < 900 ? 3 : w < 1100 ? 4 : 5; };
@@ -294,7 +300,7 @@ function redraw(k) { const id = k.split('|')[0], n = document.querySelector(`[da
 function list() {
   const words = S.q.toLowerCase().split(/\s+/).filter(Boolean), d = S.data, at = {}; d.categories.forEach((c, i) => { at[c.id] = [i, c.name]; });
   const hay = (p) => [p.name, (at[p.cat] || [])[1], ...p.sizes.map((s) => s.name), ...[p, ...p.sizes].flatMap((z) => (z.details || []).flatMap((x) => [x.k, x.v]))].join(' ').toLowerCase();
-  const hit = d.products.filter((p) => (!S.cat || (S.cat === 'new' ? p.isNew : p.cat === S.cat)) && words.every((w) => hay(p).includes(w))).sort((a, b) => (at[a.cat] || [99])[0] - (at[b.cat] || [99])[0]);
+  const hit = d.products.filter((p) => (words.length || !S.cat || (S.cat === 'new' ? p.isNew : p.cat === S.cat)) && words.every((w) => hay(p).includes(w))).sort((a, b) => (at[a.cat] || [99])[0] - (at[b.cat] || [99])[0]);
   $('#list').innerHTML = hit.length ? `<div class="shelf" style="grid-template-columns:repeat(${cols()},minmax(0,1fr))">${hit.map(card).join('')}</div>` : `<p style="padding:40px 24px;font-size:17px" class="muted">${d.products.length ? 'Nothing matches that. Try a shorter word.' : 'Products will appear here soon.'}</p>`;
 }
 function bar() {
@@ -311,7 +317,9 @@ function over() {
   if (S.view === 'item') {
     const p = S.data.products.find((x) => x.id === S.id); if (!p) { S.view = ''; o.innerHTML = ''; return; }
     const [w, s] = look(p.cat), L = lines(), many = p.sizes.some((z) => z.photo), big = p.sizes.find((z) => z.id === S.pic && z.photo) || (p.photo ? p : own(p, p.sizes.find((z) => z.photo)));
-    o.innerHTML = `<div class="over" role="dialog" aria-label="${e(p.name)}"><div class="scroll"><div class="big" style="background:${w}"><button class="icon" data-a="back" aria-label="Back to catalogue">${BACK}</button><span id="big">${pic(big)}</span></div><div class="in body"><h2>${e(p.name)}</h2>${p.out ? '<p class="err" style="margin-top:14px;font-size:17px">Out of stock right now</p>' : ''}
+    /* With a photo per variant, the picture stays frozen at the top and only the list below it scrolls. */
+    const top1 = `<div class="big${many ? ' lock' : ''}" style="background:${w}"><button class="icon" data-a="back" aria-label="Back to catalogue">${BACK}</button><span id="big">${bigH(big)}</span></div>`;
+    o.innerHTML = `<div class="over" role="dialog" aria-label="${e(p.name)}">${many ? top1 : ''}<div class="scroll">${many ? '' : top1}<div class="in body"><h2>${e(p.name)}</h2>${p.out ? '<p class="err" style="margin-top:14px;font-size:17px">Out of stock right now</p>' : ''}
       ${p.sizes.map((z) => { const k = p.id + '|' + z.id, q = S.cart[k] || 0; return `<div class="size">${z.name || many ? `<div class="sh">${many ? `<button class="mini" data-a="pic" data-id="${e(z.id)}" aria-label="Show photo of ${e(z.name)}" style="background:${w}">${pic(own(p, z), 1)}</button>` : ''}<h3>${e(z.name)}</h3></div>` : ''}
         <div class="unit"><div data-pr="${e(k)}">${priceH(p, z, q)}</div>${p.out ? '' : stepper(k, q, z.name || p.name, p.base)}</div>${z.step > 0 ? `<div class="muted" style="margin:-4px 0 8px">Sold in sets of ${num(z.step)} ${e(p.base)}</div>` : ''}<div data-more="${e(k)}">${moreH(p, z, q, k)}</div></div>`; }).join('')}
       </div></div><div class="foot"><div class="in"><button class="btn line" data-a="back">Add more items</button><button class="btn go" data-a="cart" id="ordbtn" ${L.length ? '' : 'hidden'}>Order ${about(L)}${money(sum(L))}</button></div></div></div>`;
@@ -330,6 +338,7 @@ function over() {
       <button class="link" data-a="signout" style="margin-top:20px;color:#B3261E">Sign out of this phone</button></div></div></div>`;
   }
   const now = $('.scroll', o); if (now) now.scrollTop = top;
+  if (S.view === 'item') { if (!S.pic) { const p = S.data.products.find((x) => x.id === S.id), z = !p.photo && p.sizes.find((x) => x.photo); if (z) S.pic = z.id; } ring(); }
 }
 /* The phone's own Back button closes a sheet instead of leaving the catalogue. */
 function go(view, id = '', swap) { S.view = view; S.id = id; const st = { view, id, depth: ((history.state && history.state.depth) || 0) + (swap ? 0 : 1) }; swap ? history.replaceState(st, '') : history.pushState(st, ''); over(); }
@@ -413,9 +422,10 @@ document.addEventListener('input', (ev) => {
 /* The line slides away while going down the list and returns on the way up. */
 let lastY = 0;
 document.addEventListener('scroll', (ev) => { const l = ev.target; if (l.id !== 'list') return; const y = l.scrollTop, t = $('#top'); if (Math.abs(y - lastY) < 6 && y > 0) return; t.classList.toggle('up', y > lastY && y > 80 && !S.find); lastY = y; }, true);
-document.addEventListener('focusin', (ev) => { if (ev.target.dataset.q) ev.target.select(); });
+document.addEventListener('focusin', (ev) => { if (ev.target.dataset.q) { ev.target.select(); showPic(ev.target.dataset.q); } });
 document.addEventListener('focusout', (ev) => { const t = ev.target, k = t.dataset.q; if (!k || !S.data) return; const [p, z] = find(k), q = S.cart[k] || 0; if (z && q) { const w = whole(p, z, q); if (w !== q) { put(k, w); toast(`Sold in sets of ${num(z.step)} ${p.base}. Changed to ${num(w)}.`); /* later, so a tap on another button is not lost */ setTimeout(patch, 250); } } t.value = S.cart[k] || 0; if (!S.view) setTimeout(() => { if (!S.view && !(document.activeElement && document.activeElement.dataset.q === k)) redraw(k); }, 250); });
-function showPic(k) { const [p, z] = find(k); if (!z || !z.photo || S.view !== 'item' || S.pic === z.id) return; S.pic = z.id; $('#big').innerHTML = pic(z); }
+function showPic(k) { const [p, z] = find(k); if (!z || !z.photo || S.view !== 'item' || S.pic === z.id) return; S.pic = z.id; $('#big').innerHTML = bigH(z); ring(); }
+function ring() { document.querySelectorAll('.mini').forEach((m) => m.setAttribute('aria-pressed', m.dataset.id === S.pic)); }
 document.addEventListener('submit', async (ev) => {
   if (ev.target.id !== 'signin') return; ev.preventDefault();
   const f = ev.target, b = $('.btn', f), say = (m) => { const p = $('.err', f); p.textContent = m; p.hidden = false; b.disabled = false; b.textContent = 'Open catalogue'; };
