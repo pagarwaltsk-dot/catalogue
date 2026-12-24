@@ -7,12 +7,12 @@
 <meta name="theme-color" content="#FFFFFF">
 <title>Catalogue</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=Noto+Sans+Bengali:wght@400..800&family=Noto+Sans+Devanagari:wght@400..800&display=swap">
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:#EEF1F5;color:#14213D;font:16px/1.35 'Figtree',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+body{margin:0;background:#EEF1F5;color:#14213D;font:16px/1.35 'Figtree','Noto Sans Devanagari','Noto Sans Bengali',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 h1,h2,h3,p{margin:0}
@@ -105,6 +105,18 @@ img.cut{mix-blend-mode:multiply}
 .bar strong{display:block;font-size:20px;line-height:1.15;font-weight:700}
 .bar span{font-size:14px;color:#CBD5E6}
 .bar .btn{width:auto;min-height:48px;font-size:17px}
+.langs{display:flex;flex-wrap:wrap;gap:8px}
+.langs button{flex:1 0 auto;min-height:44px;padding:0 12px;border:1.5px solid #8390A5;border-radius:22px;background:#fff;font-size:16px;font-weight:600}
+.langs [aria-pressed=true]{background:#14213D;border-color:#14213D;color:#fff}
+.panel .langs{margin:0 4px 20px}
+/* Hindi, Assamese and Bengali letters stand taller than English ones */
+:root:not(:lang(en)) :is(h1,h2,h3,.info b,.tabs button,.bar strong,.rib,.tag){line-height:1.35}
+:root:not(:lang(en)) .bar .btn,:root:not(:lang(en)) .mine{font-size:16px}
+.pick .dot{flex:none}
+.bar .btn{white-space:nowrap}
+:root:not(:lang(en)) .foot .btn,:root:not(:lang(en)) .ob .btn{min-width:0;padding:4px 10px;font-size:16px;line-height:1.25;white-space:normal}
+@media(max-width:379px){.langs{gap:6px}.langs button{padding:0 7px;font-size:15px}.tag{font-size:20px}.tag small{font-size:13px}.buy{margin:4px 8px 10px 10px;gap:4px}}
+@media(max-width:339px){.tag{font-size:18px}.langs button{font-size:14px;padding:0 5px}}
 /* sheets */
 .over{position:fixed;inset:0;background:#fff;z-index:5;display:flex;flex-direction:column}
 .over .in{width:100%;max-width:720px;margin:0 auto}
@@ -186,6 +198,7 @@ textarea{width:100%;padding:12px;border:1.5px solid #8390A5;border-radius:10px;r
 .blk{align-self:flex-start;margin-top:3px;padding:1px 8px;border-radius:10px;background:#FFC928;font-size:13px;font-weight:700}
 .rm{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;margin-right:-6px;padding:0 6px;border:0;background:none;color:#B3261E;font-size:15px;font-weight:600}
 .side{display:flex;flex-direction:column;align-items:flex-end}
+@media(max-width:379px){.side{flex:1 1 100%;flex-direction:row;align-items:center;justify-content:space-between}}
 .ask{margin:0 0 12px;padding:12px;border-radius:12px;background:#FBE4E0}.ask div{display:flex;gap:8px;margin-top:10px}.ask .btn,.ob .btn{min-height:46px;font-size:16px;padding:0 10px}
 .stop{background:#B3261E;color:#fff}.redline{border-color:#B3261E;color:#B3261E}
 .link.more{width:100%}
@@ -200,6 +213,7 @@ textarea{width:100%;padding:12px;border:1.5px solid #8390A5;border-radius:10px;r
 <body>
 <div id="app"></div><div id="over"></div><div id="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
+<script src="lang.js"></script>
 <script>
 'use strict';
 const C = window.CATALOGUE || {}, BASE = String(C.url || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, ''), KEY = String(C.key || '').trim();
@@ -213,6 +227,30 @@ const BIN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke=
 const S = { ask: '', all: new Set(), token: store.get('token'), data: null, q: '', cat: '', view: '', id: '', cart: {}, note: '', hot: new Set(), show: new Set(), pic: '', orders: null, last: null, busy: false, err: '', phone: '' };
 try { const c = JSON.parse(store.get('cart') || '{}'); if (c && typeof c === 'object') S.cart = c; } catch {}
 
+/* ---- language: the words are in lang.js. T is for our own sentences, N for names the shop typed. ---- */
+const TONGUES = window.LANGS || [['en', 'English']], isTongue = (l) => TONGUES.some((x) => x[0] === l);
+let LANG = [store.get('lang'), (navigator.language || '').slice(0, 2), 'en'].find(isTongue);
+document.documentElement.lang = LANG;
+const inLang = (row, l = LANG) => row && row[TONGUES.findIndex((x) => x[0] === l) - 1];
+const T = (s, ...a) => (inLang((window.WORDS || {})[s]) || s.split('|')[0]).replace(/\{(\d)\}/g, (m, i) => a[i]);
+function N(s, l = LANG) {
+  if (l === 'en' || !s) return s; s = String(s).trim();
+  const low = s.toLowerCase(), at = (o, k) => o && Object.hasOwn(o, k) ? inLang(o[k], l) : '', one = at(window.PHRASES, low); if (one) return one;
+  const of = s.match(/^set of (\d+)$/i); if (of && at(window.JOIN, 'set of')) return at(window.JOIN, 'set of').replace('{0}', of[1]);
+  const j = s.match(/^(.+?) (without|with) (.+)$/i);
+  if (j) { const a = N(j[1], l), b = N(j[3], l), w = at(window.JOIN, j[2].toLowerCase()); return w && a !== j[1] && b !== j[3] ? w.replace('{0}', () => a).replace('{1}', () => b) : s; }
+  let all = true; const t = s.replace(/[A-Za-z][A-Za-z-]*/g, (w) => at(window.NAMES, w.toLowerCase()) || (all = false, w)); return all ? t : s;
+}
+const ab = () => T('about') + ' ';
+const langs = () => TONGUES.length < 2 ? '' : `<div class="langs" role="group" aria-label="${T('Language')}">${TONGUES.map(([l, n]) => `<button type="button" data-a="lang" data-l="${l}" lang="${l}" aria-pressed="${l === LANG}">${n}</button>`).join('')}</div>`;
+function setLang(l) {
+  LANG = l; store.set('lang', l); document.documentElement.lang = l; $('#toast').innerHTML = '';
+  if (S.data) { document.title = T('{0} catalogue', S.data.shop.name); tabs(); list(); bar(); over(); }
+  else if ($('.shut')) door('closed');
+  else if ($('#signin')) { const f = $('#signin'), c = f.code.value; S.phone = f.phone.value; S.err = ''; door(); $('#signin').code.value = c; }
+  const b = $(`[data-l=${l}]`); if (b) b.focus();
+}
+
 async function rpc(fn, body) {
   const headers = { apikey: KEY, 'Content-Type': 'application/json' };
   if (KEY.startsWith('eyJ')) headers.Authorization = 'Bearer ' + KEY;
@@ -225,7 +263,7 @@ async function rpc(fn, body) {
 }
 const many = (q, w) => { w = w.toLowerCase(); return +q === 1 || !/[a-z]$/.test(w) ? w : w + (/(s|x|ch)$/.test(w) ? 'es' : 's'); };
 let toastT;
-function toast(m, undo) { clearTimeout(toastT); S.undo = undo; $('#toast').innerHTML = `<div class="toast"><span>${e(m)}</span>${undo ? '<button data-a="undo">Undo</button>' : ''}</div>`; toastT = setTimeout(() => { $('#toast').innerHTML = ''; S.undo = null; }, undo ? 7000 : 4500); }
+function toast(m, undo) { clearTimeout(toastT); S.undo = undo; $('#toast').innerHTML = `<div class="toast"><span>${e(m)}</span>${undo ? '<button data-a="undo">' + T('Undo') + '</button>' : ''}</div>`; toastT = setTimeout(() => { $('#toast').innerHTML = ''; S.undo = null; }, undo ? 7000 : 4500); }
 
 /* ---- products and cart ---- */
 const look = (catId) => { const c = S.data.categories.find((x) => x.id === catId); return LOOK[(c ? c.color : 0) % LOOK.length]; };
@@ -233,7 +271,7 @@ const own = (p, s) => s && s.photo ? s : p;
 /* Dummy photos (demo/…) sit beside this page; real ones are in Supabase. */
 const photoAt = (n) => e(n.includes('demo/') ? n.replace('t_', '') : BASE + '/storage/v1/object/public/cat-photos/' + n);
 /* The whole photo always shows. Space left at the sides is filled with a soft blur of the same photo. */
-const pic = (p, thumb) => p.photo ? `${p.cut ? '' : `<img class="haze" src="${photoAt('t_' + p.photo)}" alt="" ${thumb ? 'loading="lazy"' : ''}>`}<img class="${p.cut ? 'cut' : 'full'}" src="${photoAt((thumb ? 't_' : '') + p.photo)}" alt="${thumb ? '' : e(p.name)}" ${thumb ? 'loading="lazy" decoding="async"' : ''}>` : '<span class="nophoto">Photo coming soon</span>';
+const pic = (p, thumb) => p.photo ? `${p.cut ? '' : `<img class="haze" src="${photoAt('t_' + p.photo)}" alt="" ${thumb ? 'loading="lazy"' : ''}>`}<img class="${p.cut ? 'cut' : 'full'}" src="${photoAt((thumb ? 't_' : '') + p.photo)}" alt="${thumb ? '' : e(p.name)}" ${thumb ? 'loading="lazy" decoding="async"' : ''}>` : `<span class="nophoto">${T('Photo coming soon')}</span>`;
 /* One box per size. Bulk rate starts by itself at s.min pieces and then applies to all of them. */
 const isBulk = (s, q) => !!s.bulk && q >= s.min, rateOf = (s, q) => isBulk(s, q) ? s.bulk : s.rate;
 const num = (q) => (+q).toLocaleString('en-IN', { maximumFractionDigits: 3 });
@@ -256,44 +294,44 @@ function put(k, n) {
   store.set('cart', JSON.stringify(S.cart)); store.set('key', null);
 }
 /* s.kg is 1 unless the rate is per kg. Then it is the weight of one piece, and amounts are "about" until the shop weighs the goods. */
-const kgs = (n) => Number((+n).toFixed(3)).toLocaleString('en-IN', { maximumFractionDigits: 3 }) + ' kg';
+const kgs = (n) => Number((+n).toFixed(3)).toLocaleString('en-IN', { maximumFractionDigits: 3 }) + ' ' + N('kg');
 const cost = (s, q) => r2(q * s.kg * rateOf(s, q)), per = (p) => p.byw ? 'kg' : p.base;
-const about = (L) => L.some((l) => l.p.byw) ? 'about ' : '';
-const sumText = (p, s, q) => q ? (p.byw ? 'about ' : '') + money(cost(s, q)) : '';
+const about = (L) => L.some((l) => l.p.byw) ? ab() : '';
+const sumText = (p, s, q) => q ? (p.byw ? ab() : '') + money(cost(s, q)) : '';
 /* "Total 94 pc, 50 kg" from a list of {base, q, kg} */
-function totals(xs) { const t = {}; let w = 0, ab = false; for (const x of xs) { const q = x.q * (x.n || 1); if (x.base === 'kg') w += x.weighed ? +x.kg : q; else t[x.base] = r2((t[x.base] || 0) + q); if (x.byw) { w += +x.kg; if (!x.weighed) ab = true; } } return [...Object.entries(t).map(([b, q]) => num(q) + ' ' + b), ...(w ? [(ab ? 'about ' : '') + kgs(w)] : [])].join(', '); }
+function totals(xs) { const t = {}; let w = 0, near = false; for (const x of xs) { const q = x.q * (x.n || 1); if (x.base === 'kg') w += x.weighed ? +x.kg : q; else t[x.base] = r2((t[x.base] || 0) + q); if (x.byw) { w += +x.kg; if (!x.weighed) near = true; } } return [...Object.entries(t).map(([b, q]) => num(q) + ' ' + N(b)), ...(w ? [(near ? ab() : '') + kgs(w)] : [])].join(', '); }
 const qtyOf = (L) => totals(L.map((l) => ({ base: l.p.base, q: l.q, byw: l.p.byw, kg: l.q * l.s.kg })));
 const CH = (up) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${up ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg>`;
-const priceH = (p, s, q) => `${isBulk(s, q) ? `<s>${money(s.rate)}</s> ` : ''}<strong>${money(rateOf(s, q))}</strong> <span class="muted">per ${e(per(p))}</span><div class="sum">${sumText(p, s, q)}</div>`;
-const specsOf = (p, s, q) => [...(p.byw ? [{ k: 'Weight of 1 ' + p.base, v: 'about ' + kgs(s.kg) }, ...(q ? [{ k: 'Total weight', v: 'about ' + kgs(q * s.kg) }] : [])] : []), ...(s.details || []), ...p.details];
-const bigH = (x) => pic(x) + (x.kg !== undefined && x.name ? `<span class="which">${e(x.name)}</span>` : '');
+const priceH = (p, s, q) => `${isBulk(s, q) ? `<s>${money(s.rate)}</s> ` : ''}<strong>${money(rateOf(s, q))}</strong> <span class="muted">${T('per {0}', e(N(per(p))))}</span><div class="sum">${sumText(p, s, q)}</div>`;
+const specsOf = (p, s, q) => [...(p.byw ? [{ k: T('Weight of 1 {0}', N(p.base)), v: ab() + kgs(s.kg) }, ...(q ? [{ k: T('Total weight'), v: ab() + kgs(q * s.kg) }] : [])] : []), ...[...(s.details || []), ...p.details].map((x) => ({ k: N(x.k), v: N(x.v) }))];
+const bigH = (x) => pic(x) + (x.kg !== undefined && x.name ? `<span class="which">${e(N(x.name))}</span>` : '');
 function moreH(p, s, q, k) {
   const b = S.show.has('b' + k), d = S.show.has('d' + k), x = specsOf(p, s, q), on = isBulk(s, q); if (!s.bulk && !x.length) return '';
-  return `<div class="chips">${s.bulk ? `<button class="bulk${on ? ' on' : ''}" data-a="show" data-k="b${e(k)}" aria-expanded="${b}">Bulk rate ${money(s.bulk)}${on ? ' applied' : ''} ${CH(b)}</button>` : ''}${x.length ? `<button class="det" data-a="show" data-k="d${e(k)}" aria-expanded="${d}">Details ${CH(d)}</button>` : ''}</div>` +
-    (b && s.bulk ? `<div class="tip"><b>Order ${num(s.min)} ${e(p.base)} or more</b><br>and pay ${money(s.bulk)} per ${e(per(p))} in place of ${money(s.rate)}.</div>` : '') +
-    (d && x.length ? `<div class="facts">${x.map((y) => `<div><span class="muted">${e(y.k)}</span><b>${e(y.v)}</b></div>`).join('')}${p.byw ? '<p class="muted">The final amount comes after weighing.</p>' : ''}</div>` : '');
+  return `<div class="chips">${s.bulk ? `<button class="bulk${on ? ' on' : ''}" data-a="show" data-k="b${e(k)}" aria-expanded="${b}">${T(on ? 'Bulk rate {0} applied' : 'Bulk rate {0}', money(s.bulk))} ${CH(b)}</button>` : ''}${x.length ? `<button class="det" data-a="show" data-k="d${e(k)}" aria-expanded="${d}">${T('Details')} ${CH(d)}</button>` : ''}</div>` +
+    (b && s.bulk ? `<div class="tip"><b>${T('Order {0} {1} or more', num(s.min), e(N(p.base)))}</b><br>${T('and pay {0} per {2} in place of {1}.', money(s.bulk), money(s.rate), e(N(per(p))))}</div>` : '') +
+    (d && x.length ? `<div class="facts">${x.map((y) => `<div><span class="muted">${e(y.k)}</span><b>${e(y.v)}</b></div>`).join('')}${p.byw ? `<p class="muted">${T('The final amount comes after weighing.')}</p>` : ''}</div>` : '');
 }
-const orderAbout = (o) => o.lines.some((l) => l.byw && !l.weighed) ? 'about ' : '';
+const orderAbout = (o) => o.lines.some((l) => l.byw && !l.weighed) ? ab() : '';
 
 /* ---- screens ---- */
 function door(kind) {
   S.data = null; S.view = ''; $('#over').innerHTML = '';
   const shop = S.shop || { name: '', phone: '' };
-  document.title = (shop.name || 'Our') + ' catalogue';
+  document.title = T('{0} catalogue', shop.name || '').trim();
   if (kind === 'closed') {
     $('#app').innerHTML = `<div class="door"><div class="wall shut"><div class="shutter"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#FFC928"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div></div>
-    <div class="pane"><h1>This catalogue is closed for your number</h1><p class="muted">Ask ${e(shop.name || 'the shop')} to add you again. The same link will then open.</p>${shop.phone ? `<a class="btn dark" href="tel:${e(shop.phone)}">Call the shop</a>` : ''}<button class="btn line" data-a="other">Use another number</button></div></div>`;
+    <div class="pane">${langs()}<h1>${T('This catalogue is closed for your number')}</h1><p class="muted">${T('Ask {0} to add you again. The same link will then open.', e(shop.name || T('the shop')))}</p>${shop.phone ? `<a class="btn dark" href="tel:${e(shop.phone)}">${T('Call the shop')}</a>` : ''}<button class="btn line" data-a="other">${T('Use another number')}</button></div></div>`;
     return;
   }
-  $('#app').innerHTML = `<div class="door"><div class="wall"><img alt="" width="100" height="100" style="margin:0 0px -5px" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22 width=%22400%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g0%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%230A5439%22/%3E%3Cstop offset=%22.22%22 stop-color=%22%235CC79A%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%2312875B%22/%3E%3Cstop offset=%221%22 stop-color=%22%230A5439%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M42 236 q-24 4 -20 24 q4 14 34 8%22 fill=%22none%22 stroke=%22%230A5439%22 stroke-width=%2213%22/%3E%3Cpath d=%22M358 236 q24 4 20 24 q-4 14 -34 8%22 fill=%22none%22 stroke=%22%230A5439%22 stroke-width=%2213%22/%3E%3Cpath d=%22M34 232 L82 362.9879518072289 A118 27.012048192771083 0 0 0 318 362.9879518072289 L366 232 Z%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22232%22 rx=%22166%22 ry=%2238%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22234%22 rx=%22157%22 ry=%2232%22 fill=%22%230C6343%22/%3E%3Cpath d=%22M35.82278481012659 238 A164.1772151898734 38 0 0 0 364.17721518987344 238%22 fill=%22none%22 stroke=%22%230b1b33%22 stroke-opacity=%22.28%22 stroke-width=%223%22/%3E%3Cpath d=%22M35.82278481012659 242 A164.1772151898734 38 0 0 0 364.17721518987344 242%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.4%22 stroke-width=%223%22/%3E%3C/svg%3E"><img alt="" width="200" height="200" style="margin:0 -34px -5px" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22 width=%22400%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g0%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23173F95%22/%3E%3Cstop offset=%22.22%22 stop-color=%22%236FA4F7%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%232766DB%22/%3E%3Cstop offset=%221%22 stop-color=%22%23173F95%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22g1%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%2396211A%22/%3E%3Cstop offset=%22.22%22 stop-color=%22%23FF8A78%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23DC3B2E%22/%3E%3Cstop offset=%221%22 stop-color=%22%2396211A%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M88 112 L88 366.0 A112 24.0 0 0 0 312 366.0 L312 112 Z%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22112%22 rx=%22112%22 ry=%2224%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22114%22 rx=%22103%22 ry=%2218%22 fill=%22%2396211A%22/%3E%3Cpath d=%22M88.0 170 A112.0 24 0 0 0 312.0 170%22 fill=%22none%22 stroke=%22%230b1b33%22 stroke-opacity=%22.28%22 stroke-width=%223%22/%3E%3Cpath d=%22M88.0 174 A112.0 24 0 0 0 312.0 174%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.4%22 stroke-width=%223%22/%3E%3Cpath d=%22M88.0 290 A112.0 24 0 0 0 312.0 290%22 fill=%22none%22 stroke=%22%230b1b33%22 stroke-opacity=%22.28%22 stroke-width=%223%22/%3E%3Cpath d=%22M88.0 294 A112.0 24 0 0 0 312.0 294%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.4%22 stroke-width=%223%22/%3E%3Cpath d=%22M78 86 V112 A122 27 0 0 0 322 112 V86 Z%22 fill=%22url(%23g1)%22/%3E%3Cellipse cx=%22200%22 cy=%2286%22 rx=%22122%22 ry=%2227%22 fill=%22url(%23g1)%22/%3E%3Cellipse cx=%22200%22 cy=%2283%22 rx=%2296%22 ry=%2219%22 fill=%22%23ffffff%22 opacity=%22.22%22/%3E%3Cpath d=%22M160 80 C165 52,235 52,240 80%22 fill=%22none%22 stroke=%22%2396211A%22 stroke-width=%2211%22 stroke-linecap=%22round%22/%3E%3C/svg%3E"><img alt="" width="84" height="84" style="margin:0 -6px -5px" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22 width=%22400%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g0%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23BE8204%22/%3E%3Cstop offset=%22.22%22 stop-color=%22%23FFE27A%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23F5B51B%22/%3E%3Cstop offset=%221%22 stop-color=%22%23BE8204%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M286 208 C370 196,372 330,274 326%22 fill=%22none%22 stroke=%22%23D3960C%22 stroke-width=%2222%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M102 186 L122 370.8979591836735 A78 19.102040816326532 0 0 0 278 370.8979591836735 L298 186 Z%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22186%22 rx=%2298%22 ry=%2224%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22188%22 rx=%2289%22 ry=%2218%22 fill=%22%23C98C08%22/%3E%3Cpath d=%22M102.58823529411765 192 A97.41176470588235 24 0 0 0 297.4117647058823 192%22 fill=%22none%22 stroke=%22%230b1b33%22 stroke-opacity=%22.28%22 stroke-width=%223%22/%3E%3Cpath d=%22M102.58823529411765 196 A97.41176470588235 24 0 0 0 297.4117647058823 196%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.4%22 stroke-width=%223%22/%3E%3C/svg%3E"><img alt="" width="124" height="124" style="margin:0 -20px -5px" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22 width=%22400%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g0%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%237C8794%22/%3E%3Cstop offset=%22.22%22 stop-color=%22%23FFFFFF%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23B9C2CC%22/%3E%3Cstop offset=%221%22 stop-color=%22%237C8794%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M106 172 V230 A94 17 0 0 0 294 230 V172 Z%22 fill=%22url(%23g0)%22/%3E%3Cpath d=%22M102 166 V178 A98 18 0 0 0 298 178 V166 Z%22 fill=%22%23E6EAEE%22/%3E%3Cpath d=%22M102 178 A98 18 0 0 0 298 178%22 fill=%22none%22 stroke=%22%238D98A5%22 stroke-width=%222%22/%3E%3Cpath d=%22M106 246 V304 A94 17 0 0 0 294 304 V246 Z%22 fill=%22url(%23g0)%22/%3E%3Cpath d=%22M102 240 V252 A98 18 0 0 0 298 252 V240 Z%22 fill=%22%23E6EAEE%22/%3E%3Cpath d=%22M102 252 A98 18 0 0 0 298 252%22 fill=%22none%22 stroke=%22%238D98A5%22 stroke-width=%222%22/%3E%3Cpath d=%22M106 320 V378 A94 17 0 0 0 294 378 V320 Z%22 fill=%22url(%23g0)%22/%3E%3Cpath d=%22M102 314 V326 A98 18 0 0 0 298 326 V314 Z%22 fill=%22%23E6EAEE%22/%3E%3Cpath d=%22M102 326 A98 18 0 0 0 298 326%22 fill=%22none%22 stroke=%22%238D98A5%22 stroke-width=%222%22/%3E%3Cpath d=%22M102 166 C106 128,294 128,298 166 A98 18 0 0 1 102 166%22 fill=%22url(%23g0)%22/%3E%3Cpath d=%22M92 340 V130 C92 82,308 82,308 130 V340%22 fill=%22none%22 stroke=%22%2366717E%22 stroke-width=%2210%22/%3E%3Crect x=%2282%22 y=%22190%22 width=%2220%22 height=%2262%22 rx=%226%22 fill=%22%234C5765%22/%3E%3Crect x=%22298%22 y=%22190%22 width=%2220%22 height=%2262%22 rx=%226%22 fill=%22%234C5765%22/%3E%3Crect x=%22168%22 y=%2286%22 width=%2264%22 height=%2216%22 rx=%228%22 fill=%22%234C5765%22/%3E%3C/svg%3E"></div><form class="pane" id="signin"><h1>${e(shop.name)} catalogue</h1>
-    <p class="muted">Enter your mobile number and the code the shop sent you. You need the code only the first time on this phone.</p>
-    <label>Mobile number<input name="phone" inputmode="numeric" autocomplete="tel-national" maxlength="16" required value="${e(S.phone)}"></label>
-    <label>Code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></label>
+  $('#app').innerHTML = `<div class="door"><div class="wall"><img alt="" width="100" height="100" style="margin:0 0px -5px" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22 width=%22400%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g0%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%230A5439%22/%3E%3Cstop offset=%22.22%22 stop-color=%22%235CC79A%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%2312875B%22/%3E%3Cstop offset=%221%22 stop-color=%22%230A5439%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M42 236 q-24 4 -20 24 q4 14 34 8%22 fill=%22none%22 stroke=%22%230A5439%22 stroke-width=%2213%22/%3E%3Cpath d=%22M358 236 q24 4 20 24 q-4 14 -34 8%22 fill=%22none%22 stroke=%22%230A5439%22 stroke-width=%2213%22/%3E%3Cpath d=%22M34 232 L82 362.9879518072289 A118 27.012048192771083 0 0 0 318 362.9879518072289 L366 232 Z%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22232%22 rx=%22166%22 ry=%2238%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22234%22 rx=%22157%22 ry=%2232%22 fill=%22%230C6343%22/%3E%3Cpath d=%22M35.82278481012659 238 A164.1772151898734 38 0 0 0 364.17721518987344 238%22 fill=%22none%22 stroke=%22%230b1b33%22 stroke-opacity=%22.28%22 stroke-width=%223%22/%3E%3Cpath d=%22M35.82278481012659 242 A164.1772151898734 38 0 0 0 364.17721518987344 242%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.4%22 stroke-width=%223%22/%3E%3C/svg%3E"><img alt="" width="200" height="200" style="margin:0 -34px -5px" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22 width=%22400%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g0%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23173F95%22/%3E%3Cstop offset=%22.22%22 stop-color=%22%236FA4F7%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%232766DB%22/%3E%3Cstop offset=%221%22 stop-color=%22%23173F95%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22g1%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%2396211A%22/%3E%3Cstop offset=%22.22%22 stop-color=%22%23FF8A78%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23DC3B2E%22/%3E%3Cstop offset=%221%22 stop-color=%22%2396211A%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M88 112 L88 366.0 A112 24.0 0 0 0 312 366.0 L312 112 Z%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22112%22 rx=%22112%22 ry=%2224%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22114%22 rx=%22103%22 ry=%2218%22 fill=%22%2396211A%22/%3E%3Cpath d=%22M88.0 170 A112.0 24 0 0 0 312.0 170%22 fill=%22none%22 stroke=%22%230b1b33%22 stroke-opacity=%22.28%22 stroke-width=%223%22/%3E%3Cpath d=%22M88.0 174 A112.0 24 0 0 0 312.0 174%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.4%22 stroke-width=%223%22/%3E%3Cpath d=%22M88.0 290 A112.0 24 0 0 0 312.0 290%22 fill=%22none%22 stroke=%22%230b1b33%22 stroke-opacity=%22.28%22 stroke-width=%223%22/%3E%3Cpath d=%22M88.0 294 A112.0 24 0 0 0 312.0 294%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.4%22 stroke-width=%223%22/%3E%3Cpath d=%22M78 86 V112 A122 27 0 0 0 322 112 V86 Z%22 fill=%22url(%23g1)%22/%3E%3Cellipse cx=%22200%22 cy=%2286%22 rx=%22122%22 ry=%2227%22 fill=%22url(%23g1)%22/%3E%3Cellipse cx=%22200%22 cy=%2283%22 rx=%2296%22 ry=%2219%22 fill=%22%23ffffff%22 opacity=%22.22%22/%3E%3Cpath d=%22M160 80 C165 52,235 52,240 80%22 fill=%22none%22 stroke=%22%2396211A%22 stroke-width=%2211%22 stroke-linecap=%22round%22/%3E%3C/svg%3E"><img alt="" width="84" height="84" style="margin:0 -6px -5px" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22 width=%22400%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g0%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23BE8204%22/%3E%3Cstop offset=%22.22%22 stop-color=%22%23FFE27A%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23F5B51B%22/%3E%3Cstop offset=%221%22 stop-color=%22%23BE8204%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M286 208 C370 196,372 330,274 326%22 fill=%22none%22 stroke=%22%23D3960C%22 stroke-width=%2222%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M102 186 L122 370.8979591836735 A78 19.102040816326532 0 0 0 278 370.8979591836735 L298 186 Z%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22186%22 rx=%2298%22 ry=%2224%22 fill=%22url(%23g0)%22/%3E%3Cellipse cx=%22200%22 cy=%22188%22 rx=%2289%22 ry=%2218%22 fill=%22%23C98C08%22/%3E%3Cpath d=%22M102.58823529411765 192 A97.41176470588235 24 0 0 0 297.4117647058823 192%22 fill=%22none%22 stroke=%22%230b1b33%22 stroke-opacity=%22.28%22 stroke-width=%223%22/%3E%3Cpath d=%22M102.58823529411765 196 A97.41176470588235 24 0 0 0 297.4117647058823 196%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.4%22 stroke-width=%223%22/%3E%3C/svg%3E"><img alt="" width="124" height="124" style="margin:0 -20px -5px" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 400%22 width=%22400%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g0%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%237C8794%22/%3E%3Cstop offset=%22.22%22 stop-color=%22%23FFFFFF%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23B9C2CC%22/%3E%3Cstop offset=%221%22 stop-color=%22%237C8794%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M106 172 V230 A94 17 0 0 0 294 230 V172 Z%22 fill=%22url(%23g0)%22/%3E%3Cpath d=%22M102 166 V178 A98 18 0 0 0 298 178 V166 Z%22 fill=%22%23E6EAEE%22/%3E%3Cpath d=%22M102 178 A98 18 0 0 0 298 178%22 fill=%22none%22 stroke=%22%238D98A5%22 stroke-width=%222%22/%3E%3Cpath d=%22M106 246 V304 A94 17 0 0 0 294 304 V246 Z%22 fill=%22url(%23g0)%22/%3E%3Cpath d=%22M102 240 V252 A98 18 0 0 0 298 252 V240 Z%22 fill=%22%23E6EAEE%22/%3E%3Cpath d=%22M102 252 A98 18 0 0 0 298 252%22 fill=%22none%22 stroke=%22%238D98A5%22 stroke-width=%222%22/%3E%3Cpath d=%22M106 320 V378 A94 17 0 0 0 294 378 V320 Z%22 fill=%22url(%23g0)%22/%3E%3Cpath d=%22M102 314 V326 A98 18 0 0 0 298 326 V314 Z%22 fill=%22%23E6EAEE%22/%3E%3Cpath d=%22M102 326 A98 18 0 0 0 298 326%22 fill=%22none%22 stroke=%22%238D98A5%22 stroke-width=%222%22/%3E%3Cpath d=%22M102 166 C106 128,294 128,298 166 A98 18 0 0 1 102 166%22 fill=%22url(%23g0)%22/%3E%3Cpath d=%22M92 340 V130 C92 82,308 82,308 130 V340%22 fill=%22none%22 stroke=%22%2366717E%22 stroke-width=%2210%22/%3E%3Crect x=%2282%22 y=%22190%22 width=%2220%22 height=%2262%22 rx=%226%22 fill=%22%234C5765%22/%3E%3Crect x=%22298%22 y=%22190%22 width=%2220%22 height=%2262%22 rx=%226%22 fill=%22%234C5765%22/%3E%3Crect x=%22168%22 y=%2286%22 width=%2264%22 height=%2216%22 rx=%228%22 fill=%22%234C5765%22/%3E%3C/svg%3E"></div><form class="pane" id="signin">${langs()}<h1>${T('{0} catalogue', e(shop.name))}</h1>
+    <p class="muted">${T('Enter your mobile number and the code the shop sent you. You need the code only the first time on this phone.')}</p>
+    <label>${T('Mobile number')}<input name="phone" inputmode="numeric" autocomplete="tel-national" maxlength="16" required value="${e(S.phone)}"></label>
+    <label>${T('Code')}<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></label>
     <p class="err" role="alert" ${S.err ? '' : 'hidden'}>${e(S.err)}</p>
-    <button class="btn go">Open catalogue</button>${shop.phone ? `<p class="muted">No code? <a href="tel:${e(shop.phone)}" style="color:#1B4FC4;font-weight:600">Call the shop</a></p>` : ''}</form></div>`;
+    <button class="btn go">${T('Open catalogue')}</button>${shop.phone ? `<p class="muted">${T('No code?')} <a href="tel:${e(shop.phone)}" style="color:#1B4FC4;font-weight:600">${T('Call the shop')}</a></p>` : ''}</form></div>`;
 }
 function frame() {
-  const d = S.data; document.title = d.shop.name + ' catalogue';
+  const d = S.data; document.title = T('{0} catalogue', d.shop.name);
   $('#app').innerHTML = `<div class="shop"><h1 class="sr">${e(d.shop.name)}</h1><div class="top" id="top"></div><div class="list" id="list"></div></div><div id="bar"></div>`;
   tabs(); list(); bar();
 }
@@ -302,77 +340,78 @@ const GRID = '<svg width="58%" height="58%" viewBox="0 0 24 24" fill="#14213D" a
 /* [id, name, picture, how many] for All, New and every category that has products */
 function groups() {
   const P = S.data.products, dot = (xs, w) => { const p = xs.find((y) => face(y).photo); return `<span class="dot" style="background:${w}">${p ? pic(face(p), 1) : ''}</span>`; }, fresh = P.filter((p) => p.isNew);
-  return [['', 'All items', `<span class="dot" style="background:#fff">${GRID}</span>`, P.length], ...(fresh.length ? [['new', 'New', dot(fresh, '#FFF0C2'), fresh.length]] : []), ...S.data.categories.map((c) => { const xs = P.filter((p) => p.cat === c.id); return [c.id, c.name, dot(xs, LOOK[c.color % LOOK.length][0]), xs.length]; }).filter((g) => g[3])];
+  return [['', T('All items'), `<span class="dot" style="background:#fff">${GRID}</span>`, P.length], ...(fresh.length ? [['new', T('New'), dot(fresh, '#FFF0C2'), fresh.length]] : []), ...S.data.categories.map((c) => { const xs = P.filter((p) => p.cat === c.id); return [c.id, N(c.name), dot(xs, LOOK[c.color % LOOK.length][0]), xs.length]; }).filter((g) => g[3])];
 }
 /* One slim line. Search opens in its place; categories open in a panel. */
 function tabs() {
   const gs = groups(); let g = gs.find((x) => x[0] === S.cat); if (!g) { S.cat = ''; g = gs[0]; }
   const t = $('#top'), glass = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
-  if (S.find) { if (!$('#q')) t.innerHTML = `<label class="find">${glass}<input id="q" type="search" enterkeyhint="search" aria-label="Search products" placeholder="Search all items" autocomplete="off" value="${e(S.q)}"></label><button class="ic" data-a="nofind" aria-label="Close search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`; return; }
-  t.innerHTML = `<button class="pick" data-a="cats" aria-haspopup="dialog">${g[2]}<b>${e(g[1])}</b>${CH(false)}</button><button class="ic" data-a="find" aria-label="Search products">${glass}</button><button class="mine" data-a="orders">My orders</button>`;
+  if (S.find) { if (!$('#q')) t.innerHTML = `<label class="find">${glass}<input id="q" type="search" enterkeyhint="search" aria-label="${T('Search products')}" placeholder="${T('Search all items')}" autocomplete="off" value="${e(S.q)}"></label><button class="ic" data-a="nofind" aria-label="${T('Close search')}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`; return; }
+  t.innerHTML = `<button class="pick" data-a="cats" aria-haspopup="dialog">${g[2]}<b>${e(g[1])}</b>${CH(false)}</button><button class="ic" data-a="find" aria-label="${T('Search products')}">${glass}</button><button class="mine" data-a="orders">${T('My orders')}</button>`;
 }
 const cols = () => { const w = innerWidth; return w < 600 ? 2 : w < 900 ? 3 : w < 1100 ? 4 : 5; };
-function sizeLine(p) { const n = p.sizes.map((z) => z.name).filter(Boolean), t = n.join(', '); return n.length < 2 ? n[0] || '' : t.length <= 20 ? t : n.length + ' choices'; }
+function sizeLine(p) { const n = p.sizes.map((z) => N(z.name)).filter(Boolean), t = n.join(', '); return n.length < 2 ? n[0] || '' : t.length <= 20 ? t : T('{0} choices', n.length); }
 /* One product, everything in one box. An item with one size can be ordered here; others open to choose the size. */
 function card(p) {
   const z = p.sizes[0], one = p.sizes.length === 1, k = p.id + '|' + z.id, q = p.sizes.reduce((a, y) => r2(a + (S.cart[p.id + '|' + y.id] || 0)), 0), on = one && isBulk(z, q), low = Math.min(...p.sizes.map((y) => y.rate)), mix = p.sizes.some((y) => y.rate !== low), P = face(p);
-  return `<div class="item${p.out ? ' gone' : ''}" data-card="${e(p.id)}"><button class="hit" data-a="open" data-id="${e(p.id)}"><span class="stand" style="background:${look(p.cat)[0]}">${pic(P, 1)}${p.isNew ? '<span class="new">New</span>' : ''}${z.bulk && !p.out ? `<span class="rib${on ? ' on' : ''}"><small>${num(z.min)}+ ${e(p.base)}</small>${money(z.bulk)}</span>` : ''}</span><span class="info"><b>${e(p.name)}</b><span class="muted">${e(sizeLine(p)) || '&nbsp;'}</span></span></button>
-    <div class="buy"><span class="tag${S.hot.has(p.id) && !p.out ? ' hot' : ''}">${p.out ? '<span class="err">Out of stock</span>' : `${mix ? '<small class="fr">from</small>' : ''}${money(on ? z.bulk : low)}<small> /${e(per(p))}</small>`}</span>${p.out || (one && q) ? '' : `<button class="plus${q ? ' has' : ''}" ${one ? `data-a="more" data-k="${e(k)}"` : `data-a="open" data-id="${e(p.id)}"`} aria-label="Add ${e(p.name)}">${q ? num(q) : '+'}</button>`}</div>${one && q && !p.out ? stepper(k, q, p.name, p.base) : ''}</div>`;
+  return `<div class="item${p.out ? ' gone' : ''}" data-card="${e(p.id)}"><button class="hit" data-a="open" data-id="${e(p.id)}"><span class="stand" style="background:${look(p.cat)[0]}">${pic(P, 1)}${p.isNew ? `<span class="new">${T('New')}</span>` : ''}${z.bulk && !p.out ? `<span class="rib${on ? ' on' : ''}"><small>${num(z.min)}+ ${e(N(p.base))}</small>${money(z.bulk)}</span>` : ''}</span><span class="info"><b>${e(N(p.name))}</b><span class="muted">${e(sizeLine(p)) || '&nbsp;'}</span></span></button>
+    <div class="buy"><span class="tag${S.hot.has(p.id) && !p.out ? ' hot' : ''}">${p.out ? `<span class="err">${T('Out of stock')}</span>` : `${mix ? `<small class="fr">${T('from')}</small>` : ''}${money(on ? z.bulk : low)}<small> /${e(N(per(p)))}</small>`}</span>${p.out || (one && q) ? '' : `<button class="plus${q ? ' has' : ''}" ${one ? `data-a="more" data-k="${e(k)}"` : `data-a="open" data-id="${e(p.id)}"`} aria-label="${T('Add {0}', e(N(p.name)))}">${q ? num(q) : '+'}</button>`}</div>${one && q && !p.out ? stepper(k, q, N(p.name), p.base) : ''}</div>`;
 }
 function redraw(k) { const id = k.split('|')[0], n = document.querySelector(`[data-card="${CSS.escape(id)}"]`), p = S.data && S.data.products.find((x) => x.id === id); if (!n || !p) return; n.outerHTML = card(p); }
 function list() {
   const words = S.q.toLowerCase().split(/\s+/).filter(Boolean), d = S.data, at = {}; d.categories.forEach((c, i) => { at[c.id] = [i, c.name]; });
-  const hay = (p) => [p.name, (at[p.cat] || [])[1], ...p.sizes.map((s) => s.name), ...[p, ...p.sizes].flatMap((z) => (z.details || []).flatMap((x) => [x.k, x.v]))].join(' ').toLowerCase();
+  /* A word can be typed in any of the languages. */
+  const hay = (p) => p.hay || (p.hay = [...TONGUES.map(([l]) => N(p.name, l) + ' ' + N((at[p.cat] || [])[1], l)), p.name, (at[p.cat] || [])[1], ...p.sizes.map((s) => s.name), ...[p, ...p.sizes].flatMap((z) => (z.details || []).flatMap((x) => [x.k, x.v]))].join(' ').toLowerCase());
   const hit = d.products.filter((p) => (words.length || !S.cat || (S.cat === 'new' ? p.isNew : p.cat === S.cat)) && words.every((w) => hay(p).includes(w))).sort((a, b) => (at[a.cat] || [99])[0] - (at[b.cat] || [99])[0]);
-  $('#list').innerHTML = hit.length ? `<div class="shelf" style="grid-template-columns:repeat(${cols()},minmax(0,1fr))">${hit.map(card).join('')}</div>` : `<p style="padding:40px 24px;font-size:17px" class="muted">${d.products.length ? 'Nothing matches that. Try a shorter word.' : 'Products will appear here soon.'}</p>`;
+  $('#list').innerHTML = hit.length ? `<div class="shelf" style="grid-template-columns:repeat(${cols()},minmax(0,1fr))">${hit.map(card).join('')}</div>` : `<p style="padding:40px 24px;font-size:17px" class="muted">${d.products.length ? T('Nothing matches that. Try a shorter word.') : T('Products will appear here soon.')}</p>`;
 }
 function bar() {
   const L = lines(); if (!$('#bar')) return;
-  $('#bar').innerHTML = L.length ? `<div class="bar"><div><div><strong>${about(L)}${money(sum(L))}</strong><span>${e(qtyOf(L))} in my order</span></div><button class="btn go" data-a="cart">See my order</button></div></div>` : '';
+  $('#bar').innerHTML = L.length ? `<div class="bar"><div><div><strong>${about(L)}${money(sum(L))}</strong><span>${T('{0} in my order', e(qtyOf(L)))}</span></div><button class="btn go" data-a="cart">${T('See my order')}</button></div></div>` : '';
 }
-const stepper = (k, q, what, base) => `<div class="step${q ? ' on' : ''}" data-step="${e(k)}"><button data-a="less" data-k="${e(k)}" aria-label="Less, ${e(what)}">−</button><label><input inputmode="${base === 'kg' ? 'decimal' : 'numeric'}" data-q="${e(k)}" value="${q}" style="width:${Math.max(2, String(q).length) + .6}ch" aria-label="Quantity in ${e(base)}, ${e(what)}">${e(base)}</label><button data-a="more" data-k="${e(k)}" aria-label="More, ${e(what)}">+</button></div>`;
+const stepper = (k, q, what, base) => `<div class="step${q ? ' on' : ''}" data-step="${e(k)}"><button data-a="less" data-k="${e(k)}" aria-label="${T('Less, {0}', e(what))}">−</button><label><input inputmode="${base === 'kg' ? 'decimal' : 'numeric'}" data-q="${e(k)}" value="${q}" style="width:${Math.max(2, String(q).length) + .6}ch" aria-label="${T('Quantity in {0}, {1}', e(N(base)), e(what))}">${e(N(base))}</label><button data-a="more" data-k="${e(k)}" aria-label="${T('More, {0}', e(what))}">+</button></div>`;
 function over() {
   const o = $('#over'), old = $('.scroll', o), top = old && o.dataset.v === S.view + S.id ? old.scrollTop : 0; o.dataset.v = S.view + S.id;
   if (!S.view || !S.data) { o.innerHTML = ''; return; }
   if (S.view === 'cats') {
-    o.innerHTML = `<div class="veil" data-a="back"></div><div class="panel" role="dialog" aria-label="Categories"><div class="tabs">${groups().map(([id, n, d, c]) => `<button data-a="cat" data-id="${e(id)}" aria-pressed="${S.cat === id}">${d}<span class="cn">${e(n)}</span><small>${c}</small></button>`).join('')}</div></div>`; return;
+    o.innerHTML = `<div class="veil" data-a="back"></div><div class="panel" role="dialog" aria-label="${T('Categories')}">${langs()}<div class="tabs">${groups().map(([id, n, d, c]) => `<button data-a="cat" data-id="${e(id)}" aria-pressed="${S.cat === id}">${d}<span class="cn">${e(n)}</span><small>${c}</small></button>`).join('')}</div></div>`; return;
   }
   if (S.view === 'item') {
     const p = S.data.products.find((x) => x.id === S.id); if (!p) { S.view = ''; o.innerHTML = ''; return; }
     const [w, s] = look(p.cat), L = lines(), many = p.sizes.some((z) => z.photo), big = p.sizes.find((z) => z.id === S.pic && z.photo) || (p.photo ? p : own(p, p.sizes.find((z) => z.photo)));
     /* With a photo per variant, the picture stays frozen at the top and only the list below it scrolls. */
-    const top1 = `<div class="big${many ? ' lock' : ''}" style="background:${w}"><button class="icon" data-a="back" aria-label="Back to catalogue">${BACK}</button><span id="big">${bigH(big)}</span></div>`;
-    o.innerHTML = `<div class="over" role="dialog" aria-label="${e(p.name)}">${many ? top1 : ''}<div class="scroll">${many ? '' : top1}<div class="in body"><h2>${e(p.name)}</h2>${p.out ? '<p class="err" style="margin-top:14px;font-size:17px">Out of stock right now</p>' : ''}
-      ${p.sizes.map((z) => { const k = p.id + '|' + z.id, q = S.cart[k] || 0; return `<div class="size">${z.name || many ? `<div class="sh">${many ? `<button class="mini" data-a="pic" data-id="${e(z.id)}" aria-label="Show photo of ${e(z.name)}" style="background:${w}">${pic(own(p, z), 1)}</button>` : ''}<h3>${e(z.name)}</h3></div>` : ''}
-        <div class="unit"><div data-pr="${e(k)}">${priceH(p, z, q)}</div>${p.out ? '' : stepper(k, q, z.name || p.name, p.base)}</div>${z.step > 0 ? `<div class="muted" style="margin:-4px 0 8px">Sold in sets of ${num(z.step)} ${e(p.base)}</div>` : ''}<div data-more="${e(k)}">${moreH(p, z, q, k)}</div></div>`; }).join('')}
-      </div></div><div class="foot"><div class="in"><button class="btn line" data-a="back">Add more items</button><button class="btn go" data-a="cart" id="ordbtn" ${L.length ? '' : 'hidden'}>Order ${about(L)}${money(sum(L))}</button></div></div></div>`;
+    const top1 = `<div class="big${many ? ' lock' : ''}" style="background:${w}"><button class="icon" data-a="back" aria-label="${T('Back to catalogue')}">${BACK}</button><span id="big">${bigH(big)}</span></div>`;
+    o.innerHTML = `<div class="over" role="dialog" aria-label="${e(N(p.name))}">${many ? top1 : ''}<div class="scroll">${many ? '' : top1}<div class="in body"><h2>${e(N(p.name))}</h2>${N(p.name) !== p.name ? `<p class="muted" lang="en">${e(p.name)}</p>` : ''}${p.out ? `<p class="err" style="margin-top:14px;font-size:17px">${T('Out of stock right now')}</p>` : ''}
+      ${p.sizes.map((z) => { const k = p.id + '|' + z.id, q = S.cart[k] || 0; return `<div class="size">${z.name || many ? `<div class="sh">${many ? `<button class="mini" data-a="pic" data-id="${e(z.id)}" aria-label="${T('Show photo of {0}', e(N(z.name)))}" style="background:${w}">${pic(own(p, z), 1)}</button>` : ''}<h3>${e(N(z.name))}</h3></div>` : ''}
+        <div class="unit"><div data-pr="${e(k)}">${priceH(p, z, q)}</div>${p.out ? '' : stepper(k, q, N(z.name || p.name), p.base)}</div>${z.step > 0 ? `<div class="muted" style="margin:-4px 0 8px">${T('Sold in sets of {0} {1}', num(z.step), e(N(p.base)))}</div>` : ''}<div data-more="${e(k)}">${moreH(p, z, q, k)}</div></div>`; }).join('')}
+      </div></div><div class="foot"><div class="in"><button class="btn line" data-a="back">${T('Add more items')}</button><button class="btn go" data-a="cart" id="ordbtn" ${L.length ? '' : 'hidden'}>${T('Order {0}|buy', about(L) + money(sum(L)))}</button></div></div></div>`;
   } else if (S.view === 'cart') {
     const L = lines();
-    o.innerHTML = `<div class="over" role="dialog" aria-label="My order"><div class="title"><button class="icon" data-a="back" aria-label="Back">${BACK}</button><h2>My order</h2></div><div class="scroll"><div class="in" style="padding:0 16px 20px">${L.map((l) => { const [w, s] = look(l.p.cat);
-      const P = own(l.p, l.s); return `<div class="lineitem"><span class="pic" style="background:${w}">${P.photo ? pic(P, 1) : ''}</span><span class="t"><b>${e(l.p.name)}${l.s.name ? ', ' + e(l.s.name) : ''}</b><span data-pr="${e(l.k)}">${priceH(l.p, l.s, l.q)}</span></span><span class="side">${stepper(l.k, l.q, l.p.name, l.p.base)}<button class="rm" data-a="rm" data-k="${e(l.k)}" aria-label="Remove ${e(l.p.name)} ${e(l.s.name)}">${BIN}Remove</button></span></div>`; }).join('') || '<p style="padding:24px 0;font-size:17px">Your order is empty. Go back and choose something.</p>'}
-      ${L.length ? `<label style="display:block;margin-top:18px;font-weight:600">Note for the shop<textarea id="note" rows="2" maxlength="500" placeholder="Transport name, colour, delivery day" style="margin-top:6px">${e(S.note)}</textarea></label>` : ''}</div></div>
-      <div class="foot"><div class="in" style="display:block"><div class="total"><span>Total <b id="qty">${e(qtyOf(L))}</b></span><strong id="tot">${about(L)}${money(sum(L))}</strong></div>${about(L) ? '<p class="muted" style="margin:-4px 0 12px">Items with a per kg rate are weighed when packed. The final amount will show in My orders.</p>' : ''}<button class="btn go" data-a="place" ${L.length && !S.busy ? '' : 'disabled'}>${S.busy ? 'Placing order…' : 'Place order'}</button></div></div></div>`;
+    o.innerHTML = `<div class="over" role="dialog" aria-label="${T('My order')}"><div class="title"><button class="icon" data-a="back" aria-label="${T('Back')}">${BACK}</button><h2>${T('My order')}</h2></div><div class="scroll"><div class="in" style="padding:0 16px 20px">${L.map((l) => { const [w, s] = look(l.p.cat);
+      const P = own(l.p, l.s); return `<div class="lineitem"><span class="pic" style="background:${w}">${P.photo ? pic(P, 1) : ''}</span><span class="t"><b>${e(N(l.p.name))}${l.s.name ? ', ' + e(N(l.s.name)) : ''}</b><span data-pr="${e(l.k)}">${priceH(l.p, l.s, l.q)}</span></span><span class="side">${stepper(l.k, l.q, N(l.p.name), l.p.base)}<button class="rm" data-a="rm" data-k="${e(l.k)}" aria-label="${T('Remove {0}', e(N(l.p.name) + ' ' + N(l.s.name)))}">${BIN}${T('Remove')}</button></span></div>`; }).join('') || `<p style="padding:24px 0;font-size:17px">${T('Your order is empty. Go back and choose something.')}</p>`}
+      ${L.length ? `<label style="display:block;margin-top:18px;font-weight:600">${T('Note for the shop')}<textarea id="note" rows="2" maxlength="500" placeholder="${T('Transport name, colour, delivery day')}" style="margin-top:6px">${e(S.note)}</textarea></label>` : ''}</div></div>
+      <div class="foot"><div class="in" style="display:block"><div class="total"><span>${T('Total')} <b id="qty">${e(qtyOf(L))}</b></span><strong id="tot">${about(L)}${money(sum(L))}</strong></div>${about(L) ? `<p class="muted" style="margin:-4px 0 12px">${T('Items with a per kg rate are weighed when packed. The final amount will show in My orders.')}</p>` : ''}<button class="btn go" data-a="place" ${L.length && !S.busy ? '' : 'disabled'}>${T(S.busy ? 'Placing order…' : 'Place order')}</button></div></div></div>`;
   } else if (S.view === 'done') {
     const x = S.last, wa = S.data.shop.whatsapp;
-    o.innerHTML = `<div class="over done" role="dialog" aria-label="Order placed"><div class="in"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#0E7A56"/><path d="M18 33l10 10 19-21" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Order placed</h2><p style="font-size:18px">Order ${x.no} for ${x.about}${money(x.total)} has reached ${e(S.data.shop.name)}. See its progress in My orders.</p>${wa ? `<a class="btn line" target="_blank" rel="noopener" href="https://wa.me/91${e(wa)}?text=${encodeURIComponent(x.text)}">Also send on WhatsApp</a>` : ''}<button class="btn dark" data-a="home">Back to catalogue</button></div></div>`;
+    o.innerHTML = `<div class="over done" role="dialog" aria-label="${T('Order placed')}"><div class="in"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#0E7A56"/><path d="M18 33l10 10 19-21" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>${T('Order placed')}</h2><p style="font-size:18px">${T('Order {0} for {1} has reached {2}. See its progress in My orders.', x.no, (x.about ? ab() : '') + money(x.total), e(S.data.shop.name))}</p>${wa ? `<a class="btn line" target="_blank" rel="noopener" href="https://wa.me/91${e(wa)}?text=${encodeURIComponent(x.text)}">${T('Also send on WhatsApp')}</a>` : ''}<button class="btn dark" data-a="home">${T('Back to catalogue')}</button></div></div>`;
   } else if (S.view === 'orders') {
-    o.innerHTML = `<div class="over grey" role="dialog" aria-label="My orders"><div class="title"><button class="icon" data-a="back" aria-label="Back">${BACK}</button><h2>My orders</h2></div><div class="scroll"><div class="in" style="padding:12px 12px 40px">${S.orders === null ? '<p style="padding:24px 4px">Loading…</p>' : S.orders.map(orderCard).join('') || '<p style="padding:24px 4px;font-size:17px">You have not placed an order yet.</p>'}
-      <button class="link" data-a="signout" style="margin:12px 4px 0;color:#B3261E">Sign out of this phone</button></div></div></div>`;
+    o.innerHTML = `<div class="over grey" role="dialog" aria-label="${T('My orders')}"><div class="title"><button class="icon" data-a="back" aria-label="${T('Back')}">${BACK}</button><h2>${T('My orders')}</h2></div><div class="scroll"><div class="in" style="padding:12px 12px 40px">${S.orders === null ? `<p style="padding:24px 4px">${T('Loading…')}</p>` : S.orders.map(orderCard).join('') || `<p style="padding:24px 4px;font-size:17px">${T('You have not placed an order yet.')}</p>`}
+      <button class="link" data-a="signout" style="margin:12px 4px 0;color:#B3261E">${T('Sign out of this phone')}</button></div></div></div>`;
   }
   const now = $('.scroll', o); if (now) now.scrollTop = top;
   if (S.view === 'item') { if (!S.pic) { const p = S.data.products.find((x) => x.id === S.id), z = !p.photo && p.sizes.find((x) => x.photo); if (z) S.pic = z.id; } ring(); }
 }
 /* A placed order: where it has reached, and every item with its photo. Items can be removed until the shop accepts it. */
 function orderCard(x, i) {
-  const at = { new: 0, accepted: 1, sent: 2 }[x.status], free = x.status === 'new' && !x.lines.some((l) => l.weighed), many = x.lines.length > 4 && !S.all.has(x.no), when = new Date(x.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-  const ask = (k, text, yes, act) => S.ask === k ? `<div class="ask"><b>${text}</b><div><button class="btn line" data-a="keep">Keep</button><button class="btn stop" ${act}>${yes}</button></div></div>` : '';
-  return `<section class="oc"><div class="ot"><span><b>Order ${x.no}</b><br><span class="muted">${e(when)}</span></span><strong>${orderAbout(x)}${money(x.total)}</strong></div>
-    ${x.status === 'cancelled' ? '<p class="gonebar">Cancelled</p>' : `<ol class="way">${['Placed', 'Accepted', 'Sent'].map((n, y) => `<li class="${y <= at ? 'on' : ''}"${y === at ? ' aria-current="step"' : ''}><i>${y <= at ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg>' : ''}</i>${n}</li>`).join('')}</ol>`}
+  const at = { new: 0, accepted: 1, sent: 2 }[x.status], free = x.status === 'new' && !x.lines.some((l) => l.weighed), many = x.lines.length > 4 && !S.all.has(x.no), when = new Date(x.created_at).toLocaleString([LANG + '-IN-u-nu-latn', 'en-IN'], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const ask = (k, text, yes, act) => S.ask === k ? `<div class="ask"><b>${text}</b><div><button class="btn line" data-a="keep">${T('Keep')}</button><button class="btn stop" ${act}>${yes}</button></div></div>` : '';
+  return `<section class="oc"><div class="ot"><span><b>${T('Order {0}', x.no)}</b><br><span class="muted">${e(when)}</span></span><strong>${orderAbout(x)}${money(x.total)}</strong></div>
+    ${x.status === 'cancelled' ? `<p class="gonebar">${T('Cancelled')}</p>` : `<ol class="way">${['Placed', 'Accepted', 'Sent'].map((n, y) => `<li class="${y <= at ? 'on' : ''}"${y === at ? ' aria-current="step"' : ''}><i>${y <= at ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg>' : ''}</i>${T(n)}</li>`).join('')}</ol>`}
     ${(many ? x.lines.slice(0, 3) : x.lines).map((l, y) => { const p = S.data.products.find((z) => z.id === l.p), z = p && p.sizes.find((w) => w.id === l.s), P = p ? own(p, z) : { photo: l.photo || '' }, k = x.no + '|' + y;
-      return `<div class="ol"><span class="pic" style="background:${p ? look(p.cat)[0] : '#E7EAEE'}">${P.photo ? pic(P, 1) : ''}</span><span class="t"><b>${e(l.name)}</b>${l.size ? `<span class="muted">${e(l.size)}</span>` : ''}<span>${num(l.q)} ${e(l.n === 1 ? l.base : many2(l))}${l.byw || l.weighed ? `, ${l.weighed ? 'weighed ' : 'about '}${kgs(l.kg)}` : ''} <span class="muted">at ${money(l.rate)}${l.byw ? ' per kg' : ''}</span></span>${l.bulk ? '<span class="blk">Bulk rate</span>' : ''}</span><span class="am"><strong>${l.byw && !l.weighed ? '<small>about</small>' : ''}${money(l.amount)}</strong>${free ? `<button class="rm" data-a="ask" data-k="${k}" aria-label="Remove ${e(l.name)} ${e(l.size)}">${BIN}</button>` : ''}</span></div>${ask(k, x.lines.length === 1 ? 'This is the only item, so the order will be cancelled.' : 'Remove this item from the order?', x.lines.length === 1 ? 'Cancel order' : 'Remove', `data-a="drop" data-no="${x.no}" data-y="${y}" data-item="${e(l.p + '|' + l.s)}"`)}`; }).join('')}
-    ${many ? `<button class="link more" data-a="allitems" data-no="${x.no}">Show all ${x.lines.length} items</button>` : ''}
-    <div class="os"><span class="muted">Total ${e(totals(x.lines))}</span>${x.note ? `<br><span class="muted">Note:</span> ${e(x.note)}` : ''}${free ? '<br><span class="muted">You can remove items until the shop accepts the order.</span>' : ''}</div>
-    ${ask(x.no + '|', 'Cancel the whole order?', 'Cancel order', `data-a="drop" data-no="${x.no}"`)}<div class="ob"><button class="btn line" data-a="again" data-i="${i}">Order again</button>${free ? `<button class="btn line redline" data-a="ask" data-k="${x.no}|">Cancel order</button>` : ''}</div></section>`;
+      return `<div class="ol"><span class="pic" style="background:${p ? look(p.cat)[0] : '#E7EAEE'}">${P.photo ? pic(P, 1) : ''}</span><span class="t"><b>${e(N(l.name))}</b>${l.size ? `<span class="muted">${e(N(l.size))}</span>` : ''}<span>${num(l.q)} ${e(l.n === 1 ? N(l.base) : many2(l))}${l.byw || l.weighed ? `, ${l.weighed ? T('weighed') + ' ' : ab()}${kgs(l.kg)}` : ''} <span class="muted">${T(l.byw ? 'at {0} per kg' : 'at {0}', money(l.rate))}</span></span>${l.bulk ? `<span class="blk">${T('Bulk rate')}</span>` : ''}</span><span class="am"><strong>${l.byw && !l.weighed ? `<small>${T('about')}</small>` : ''}${money(l.amount)}</strong>${free ? `<button class="rm" data-a="ask" data-k="${k}" aria-label="${T('Remove {0}', e(N(l.name) + ' ' + N(l.size)))}">${BIN}</button>` : ''}</span></div>${ask(k, T(x.lines.length === 1 ? 'This is the only item, so the order will be cancelled.' : 'Remove this item from the order?'), T(x.lines.length === 1 ? 'Cancel order' : 'Remove'), `data-a="drop" data-no="${x.no}" data-y="${y}" data-item="${e(l.p + '|' + l.s)}"`)}`; }).join('')}
+    ${many ? `<button class="link more" data-a="allitems" data-no="${x.no}">${T('Show all {0} items', x.lines.length)}</button>` : ''}
+    <div class="os"><span class="muted">${T('Total {0}', e(totals(x.lines)))}</span>${x.note ? `<br><span class="muted">${T('Note:')}</span> ${e(x.note)}` : ''}${free ? `<br><span class="muted">${T('You can remove items until the shop accepts the order.')}</span>` : ''}</div>
+    ${ask(x.no + '|', T('Cancel the whole order?'), T('Cancel order'), `data-a="drop" data-no="${x.no}"`)}<div class="ob"><button class="btn line" data-a="again" data-i="${i}">${T('Order again')}</button>${free ? `<button class="btn line redline" data-a="ask" data-k="${x.no}|">${T('Cancel order')}</button>` : ''}</div></section>`;
 }
 const many2 = (l) => many(l.q, l.unit);
 async function drop(b) {
@@ -380,8 +419,8 @@ async function drop(b) {
   try {
     const whole = b.dataset.y === undefined, r = await rpc('cat_change_order', { p_token: S.token, p_no: +b.dataset.no, p_line: whole ? null : +b.dataset.y, p_item: whole ? null : b.dataset.item }); S.busy = false;
     if (r.error === 'closed' || r.error === 'signin') return refuse(r.error); S.ask = ''; await fetchOrders();
-    toast(r.error === 'late' ? 'The shop has already accepted this order. Please call the shop to change it.' : r.error ? 'This order has just changed. Please check it again.' : whole ? 'Order cancelled.' : 'Item removed. The total is updated.');
-  } catch { S.busy = false; b.disabled = false; toast('Not changed. Check your internet and try again.'); }
+    toast(T(r.error === 'late' ? 'The shop has already accepted this order. Please call the shop to change it.' : r.error ? 'This order has just changed. Please check it again.' : whole ? 'Order cancelled.' : 'Item removed. The total is updated.'));
+  } catch { S.busy = false; b.disabled = false; toast(T('Not changed. Check your internet and try again.')); }
 }
 /* The phone's own Back button closes a sheet instead of leaving the catalogue. */
 function go(view, id = '', swap) { S.view = view; S.id = id; const st = { view, id, depth: ((history.state && history.state.depth) || 0) + (swap ? 0 : 1) }; swap ? history.replaceState(st, '') : history.pushState(st, ''); over(); }
@@ -396,11 +435,11 @@ async function load(quiet) {
     S.hot = new Set(old ? d.products.filter((p) => was[p.id] && was[p.id] !== JSON.stringify([p.byw, p.sizes])).map((p) => p.id) : []);
     S.data = d; S.shop = d.shop; const before = Object.keys(S.cart).length, L = lines(); store.set('cart', JSON.stringify(S.cart));
     if (old && $('#list')) { tabs(); list(); bar(); const a = document.activeElement; if (!(a && a.closest && a.closest('#over') && /INPUT|TEXTAREA/.test(a.tagName))) over(); else patch(); } else { frame(); over(); }
-    if (old && L.length < before) toast('An item in your order is no longer available and was removed.');
+    if (old && L.length < before) toast(T('An item in your order is no longer available and was removed.'));
     if (S.hot.size) setTimeout(() => { S.hot.clear(); document.querySelectorAll('.hot').forEach((x) => x.classList.remove('hot')); }, 8000);
   } catch (x) {
     if (quiet || S.data) return;
-    $('#app').innerHTML = `<div class="pane" style="padding-top:25vh"><h1>Could not open the catalogue</h1><p class="muted">Check your internet and try again.</p><button class="btn dark" data-a="retry">Try again</button></div>`;
+    $('#app').innerHTML = `<div class="pane" style="padding-top:25vh"><h1>${T('Could not open the catalogue')}</h1><p class="muted">${T('Check your internet and try again.')}</p><button class="btn dark" data-a="retry">${T('Try again')}</button></div>`;
   }
 }
 function refuse(why) { if (why === 'closed') return door('closed'); S.token = null; store.set('token', null); door(); }
@@ -412,7 +451,7 @@ setInterval(check, 15000);
 document.addEventListener('visibilitychange', check);
 function patch() {
   const L = lines(), t = about(L) + money(sum(L)); if ($('#tot')) $('#tot').textContent = t;
-  const b = $('#ordbtn'); if (b) { b.hidden = !L.length; b.textContent = 'Order ' + t; }
+  const b = $('#ordbtn'); if (b) { b.hidden = !L.length; b.textContent = T('Order {0}|buy', t); }
   if ($('#qty')) $('#qty').textContent = qtyOf(L);
   document.querySelectorAll('[data-pr]').forEach((n) => { const [p, z] = find(n.dataset.pr); if (z) n.innerHTML = priceH(p, z, S.cart[n.dataset.pr] || 0); });
   document.querySelectorAll('[data-more]').forEach((n) => { const k = n.dataset.more, [p, z] = find(k); if (z) n.innerHTML = moreH(p, z, S.cart[k] || 0, k); });
@@ -427,16 +466,17 @@ async function place() {
   try {
     const r = await rpc('cat_place_order', { p_token: S.token, p_key: key, p_items: L.map((l) => ({ p: l.p.id, s: l.s.id, q: l.q })), p_note: S.note, p_total: total });
     S.busy = false;
-    if (r.error === 'changed') { await load(true); over(); return toast('A price or item has just changed. Please check your order and place it again.'); }
-    if (r.error === 'too_many') { over(); return toast('Too many orders in one hour. Please call the shop.'); }
+    if (r.error === 'changed') { await load(true); over(); return toast(T('A price or item has just changed. Please check your order and place it again.')); }
+    if (r.error === 'too_many') { over(); return toast(T('Too many orders in one hour. Please call the shop.')); }
     if (r.error === 'closed' || r.error === 'signin') return refuse(r.error);
-    if (r.error) { over(); return toast('The order was not placed. Please try again.'); }
-    S.last = { ...r, about: about(L), text: `Order ${r.no} from ${S.data.customer}\n` + L.map((l) => `${l.p.name}${l.s.name ? ', ' + l.s.name : ''}: ${num(l.q)} ${l.p.base}${l.p.byw ? ', about ' + kgs(l.q * l.s.kg) : ''}`).join('\n') + `\n\nTotal ${qtyOf(L)}\n${about(L)}${money(r.total)}` + (S.note ? `\nNote: ${S.note}` : '') };
+    if (r.error) { over(); return toast(T('The order was not placed. Please try again.')); }
+    const mine = LANG; LANG = 'en';
+    S.last = { ...r, about: about(L), text: `Order ${r.no} from ${S.data.customer}\n` + L.map((l) => `${l.p.name}${l.s.name ? ', ' + l.s.name : ''}: ${num(l.q)} ${l.p.base}${l.p.byw ? ', about ' + kgs(l.q * l.s.kg) : ''}`).join('\n') + `\n\nTotal ${qtyOf(L)}\n${about(L)}${money(r.total)}` + (S.note ? `\nNote: ${S.note}` : '') }; LANG = mine;
     $('#toast').innerHTML = ''; S.cart = {}; S.note = ''; S.orders = null; store.set('cart', null); store.set('key', null); go('done', '', true); list(); bar();
-  } catch { S.busy = false; over(); toast('No reply from the shop. Check your internet and press Place order again. It will not be placed twice.'); }
+  } catch { S.busy = false; over(); toast(T('No reply from the shop. Check your internet and press Place order again. It will not be placed twice.')); }
 }
 async function fetchOrders() { const r = await rpc('cat_my_orders', { p_token: S.token }); if (r.error) return refuse(r.error); const was = JSON.stringify(S.orders); S.orders = r.orders; if (S.view === 'orders' && was !== JSON.stringify(r.orders) || S.view === 'orders' && !S.ask) over(); }
-async function orders() { S.ask = ''; S.all.clear(); go('orders'); try { await fetchOrders(); } catch { toast('Could not load your orders. Check your internet.'); } }
+async function orders() { S.ask = ''; S.all.clear(); go('orders'); try { await fetchOrders(); } catch { toast(T('Could not load your orders. Check your internet.')); } }
 
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
@@ -452,14 +492,15 @@ document.addEventListener('click', (ev) => {
   else if (a === 'nofind') { S.find = false; const had = S.q; S.q = ''; tabs(); if (had) { list(); $('#list').scrollTop = 0; } }
   else if (a === 'less' || a === 'more') { const k = b.dataset.k, [, z] = find(k); if (!z) return; put(k, (S.cart[k] || 0) + (a === 'more' ? 1 : -1) * (z.step || 1)); showPic(k); patch(); if (!S.view) { redraw(k); const n = document.querySelector(`#list [data-a=${a}][data-k="${CSS.escape(k)}"]`); if (n) n.focus({ preventScroll: true }); } }
   else if (a === 'place') place();
+  else if (a === 'lang') setLang(b.dataset.l);
   else if (a === 'orders') orders();
   else if (a === 'ask') { S.ask = b.dataset.k; over(); const n = $('.ask .stop'); if (n) { n.scrollIntoView({ block: 'nearest' }); n.focus({ preventScroll: true }); } }
   else if (a === 'keep') { S.ask = ''; over(); }
   else if (a === 'drop') drop(b);
   else if (a === 'allitems') { S.all.add(+b.dataset.no); over(); }
-  else if (a === 'rm') { const k = b.dataset.k, q = S.cart[k]; put(k, 0); over(); bar(); toast('Item removed.', () => { put(k, q); if (S.view) over(); bar(); }); }
+  else if (a === 'rm') { const k = b.dataset.k, q = S.cart[k]; put(k, 0); over(); bar(); toast(T('Item removed.'), () => { put(k, q); if (S.view) over(); bar(); }); }
   else if (a === 'undo') { const u = S.undo; S.undo = null; $('#toast').innerHTML = ''; if (u) u(); }
-  else if (a === 'again') { let miss = 0; for (const l of S.orders[b.dataset.i].lines) { const k = l.p + '|' + l.s, [p, z] = find(k); if (z && !p.out) put(k, whole(p, z, r2(l.q * (l.n || 1)))); else miss++; } go('cart', '', true); toast(miss ? miss + ' of these items are not available now.' : 'Added at today’s prices.'); }
+  else if (a === 'again') { let miss = 0; for (const l of S.orders[b.dataset.i].lines) { const k = l.p + '|' + l.s, [p, z] = find(k); if (z && !p.out) put(k, whole(p, z, r2(l.q * (l.n || 1)))); else miss++; } go('cart', '', true); toast(miss ? T('{0} of these items are not available now.', miss) : T('Added at today’s prices.')); }
   else if (a === 'retry') start();
   else if (a === 'other' || a === 'signout') { rpc('cat_logout', { p_token: S.token }).catch(() => {}); S.token = null; S.cart = {}; S.orders = null; store.set('token', null); store.set('cart', null); store.set('key', null); S.err = ''; door(); }
 });
@@ -473,19 +514,19 @@ document.addEventListener('input', (ev) => {
 let lastY = 0;
 document.addEventListener('scroll', (ev) => { const l = ev.target; if (l.id !== 'list') return; const y = l.scrollTop, t = $('#top'); if (Math.abs(y - lastY) < 6 && y > 0) return; t.classList.toggle('up', y > lastY && y > 80 && !S.find); lastY = y; }, true);
 document.addEventListener('focusin', (ev) => { if (ev.target.dataset.q) { ev.target.select(); showPic(ev.target.dataset.q); } });
-document.addEventListener('focusout', (ev) => { const t = ev.target, k = t.dataset.q; if (!k || !S.data) return; const [p, z] = find(k), q = S.cart[k] || 0; if (z && q) { const w = whole(p, z, q); if (w !== q) { put(k, w); toast(`Sold in sets of ${num(z.step)} ${p.base}. Changed to ${num(w)}.`); /* later, so a tap on another button is not lost */ setTimeout(patch, 250); } } t.value = S.cart[k] || 0; if (!S.view) setTimeout(() => { if (!S.view && !(document.activeElement && document.activeElement.dataset.q === k)) redraw(k); }, 250); });
+document.addEventListener('focusout', (ev) => { const t = ev.target, k = t.dataset.q; if (!k || !S.data) return; const [p, z] = find(k), q = S.cart[k] || 0; if (z && q) { const w = whole(p, z, q); if (w !== q) { put(k, w); toast(T('Sold in sets of {0} {1}. Changed to {2}.', num(z.step), N(p.base), num(w))); /* later, so a tap on another button is not lost */ setTimeout(patch, 250); } } t.value = S.cart[k] || 0; if (!S.view) setTimeout(() => { if (!S.view && !(document.activeElement && document.activeElement.dataset.q === k)) redraw(k); }, 250); });
 function showPic(k) { const [p, z] = find(k); if (!z || !z.photo || S.view !== 'item' || S.pic === z.id) return; S.pic = z.id; $('#big').innerHTML = bigH(z); ring(); }
 function ring() { document.querySelectorAll('.mini').forEach((m) => m.setAttribute('aria-pressed', m.dataset.id === S.pic)); }
 document.addEventListener('submit', async (ev) => {
   if (ev.target.id !== 'signin') return; ev.preventDefault();
-  const f = ev.target, b = $('.btn', f), say = (m) => { const p = $('.err', f); p.textContent = m; p.hidden = false; b.disabled = false; b.textContent = 'Open catalogue'; };
-  b.disabled = true; b.textContent = 'Opening…'; S.phone = f.phone.value;
+  const f = ev.target, b = $('.btn', f), say = (m) => { const p = $('.err', f); p.textContent = m; p.hidden = false; b.disabled = false; b.textContent = T('Open catalogue'); };
+  b.disabled = true; b.textContent = T('Opening…'); S.phone = f.phone.value;
   try {
     const r = await rpc('cat_login', { p_phone: f.phone.value, p_code: f.code.value });
     if (r.error === 'closed') return door('closed');
-    if (r.error) return say('This number and code do not match. After 5 wrong tries, wait 15 minutes.');
+    if (r.error) return say(T('This number and code do not match. After 5 wrong tries, wait 15 minutes.'));
     S.token = r.token; store.set('token', r.token); S.err = ''; history.replaceState({ view: '', depth: 0 }, ''); await load();
-  } catch { say('No reply. Check your internet and try again.'); }
+  } catch { say(T('No reply. Check your internet and try again.')); }
 });
 let wide = cols(); addEventListener('resize', () => { if (cols() !== wide) { wide = cols(); if (S.data) list(); } });
 async function start() {
