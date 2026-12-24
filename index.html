@@ -169,9 +169,31 @@ textarea{width:100%;padding:12px;border:1.5px solid #8390A5;border-radius:10px;r
 .done{background:#DFF1EA;justify-content:center}
 .done .in{padding:28px 24px;display:flex;flex-direction:column;gap:14px}
 .done h2{font-size:34px}
+/* placed orders */
+.over.grey{background:#EEF1F5}.over.grey .title{background:#fff}
+.oc{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px}
+.ot{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.ot b{font-size:19px}.ot strong{font-size:22px;font-weight:800;white-space:nowrap}
+.way{display:flex;list-style:none;margin:14px 0 6px;padding:0}
+.way li{flex:1;position:relative;text-align:center;font-size:14px;font-weight:600;color:#55627A}
+.way i{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:26px;height:26px;margin:0 auto 4px;border-radius:50%;background:#fff;border:3px solid #C3CCD8}
+.way li+li:before{content:"";position:absolute;top:11px;right:50%;width:100%;height:4px;background:#C3CCD8}
+.way .on{color:#0B6446}.way .on i{background:#0E7A56;border-color:#0E7A56}.way li.on+li.on:before{background:#0E7A56}
+.gonebar{margin:12px 0 4px;padding:8px 12px;border-radius:10px;background:#FBE4E0;color:#B3261E;font-weight:700}
+.ol{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #E3E8EF}
+.way+.ol,.gonebar+.ol{border-top:0}
+.ol .t{flex:1;min-width:0;display:flex;flex-direction:column}.ol .t b{font-size:16px;line-height:1.2}
+.am{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.am strong{font-size:17px;font-weight:700;text-align:right}.am small{display:block;font-size:12px;font-weight:500;color:#55627A;line-height:1}
+.blk{align-self:flex-start;margin-top:3px;padding:1px 8px;border-radius:10px;background:#FFC928;font-size:13px;font-weight:700}
+.rm{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;margin-right:-6px;padding:0 6px;border:0;background:none;color:#B3261E;font-size:15px;font-weight:600}
+.side{display:flex;flex-direction:column;align-items:flex-end}
+.ask{margin:0 0 12px;padding:12px;border-radius:12px;background:#FBE4E0}.ask div{display:flex;gap:8px;margin-top:10px}.ask .btn,.ob .btn{min-height:46px;font-size:16px;padding:0 10px}
+.stop{background:#B3261E;color:#fff}.redline{border-color:#B3261E;color:#B3261E}
+.link.more{width:100%}
+.os{padding:10px 0;border-top:1px solid #E3E8EF}.ob{display:flex;gap:8px}
+.toast button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:8px;background:#FFC928;color:#14213D;font-weight:700}
 .past{padding:14px 0;border-bottom:1px solid #D5DCE6}
 .past>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:18px;font-weight:700}
-.toast{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));z-index:9;max-width:440px;margin:0 auto;padding:14px 16px;border-radius:10px;background:#14213D;color:#fff;font-weight:600}
+.toast{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));z-index:9;max-width:440px;margin:0 auto;padding:14px 16px;border-radius:10px;background:#14213D;color:#fff;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:12px}
 
 </style>
 </head>
@@ -187,7 +209,8 @@ const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFra
 const r2 = (n) => Math.round(n * 100 + 1e-6) / 100;
 const store = { get(k) { try { return localStorage.getItem('cat_' + k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem('cat_' + k) : localStorage.setItem('cat_' + k, v); } catch {} } };
 const BACK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-const S = { token: store.get('token'), data: null, q: '', cat: '', view: '', id: '', cart: {}, note: '', hot: new Set(), show: new Set(), pic: '', orders: null, last: null, busy: false, err: '', phone: '' };
+const BIN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+const S = { ask: '', all: new Set(), token: store.get('token'), data: null, q: '', cat: '', view: '', id: '', cart: {}, note: '', hot: new Set(), show: new Set(), pic: '', orders: null, last: null, busy: false, err: '', phone: '' };
 try { const c = JSON.parse(store.get('cart') || '{}'); if (c && typeof c === 'object') S.cart = c; } catch {}
 
 async function rpc(fn, body) {
@@ -202,7 +225,7 @@ async function rpc(fn, body) {
 }
 const many = (q, w) => { w = w.toLowerCase(); return +q === 1 || !/[a-z]$/.test(w) ? w : w + (/(s|x|ch)$/.test(w) ? 'es' : 's'); };
 let toastT;
-function toast(m) { clearTimeout(toastT); $('#toast').innerHTML = '<div class="toast">' + e(m) + '</div>'; toastT = setTimeout(() => { $('#toast').innerHTML = ''; }, 4500); }
+function toast(m, undo) { clearTimeout(toastT); S.undo = undo; $('#toast').innerHTML = `<div class="toast"><span>${e(m)}</span>${undo ? '<button data-a="undo">Undo</button>' : ''}</div>`; toastT = setTimeout(() => { $('#toast').innerHTML = ''; S.undo = null; }, undo ? 7000 : 4500); }
 
 /* ---- products and cart ---- */
 const look = (catId) => { const c = S.data.categories.find((x) => x.id === catId); return LOOK[(c ? c.color : 0) % LOOK.length]; };
@@ -326,19 +349,39 @@ function over() {
   } else if (S.view === 'cart') {
     const L = lines();
     o.innerHTML = `<div class="over" role="dialog" aria-label="My order"><div class="title"><button class="icon" data-a="back" aria-label="Back">${BACK}</button><h2>My order</h2></div><div class="scroll"><div class="in" style="padding:0 16px 20px">${L.map((l) => { const [w, s] = look(l.p.cat);
-      const P = own(l.p, l.s); return `<div class="lineitem"><span class="pic" style="background:${w}">${P.photo ? pic(P, 1) : ''}</span><span class="t"><b>${e(l.p.name)}${l.s.name ? ', ' + e(l.s.name) : ''}</b><span data-pr="${e(l.k)}">${priceH(l.p, l.s, l.q)}</span></span>${stepper(l.k, l.q, l.p.name, l.p.base)}</div>`; }).join('') || '<p style="padding:24px 0;font-size:17px">Your order is empty. Go back and choose something.</p>'}
+      const P = own(l.p, l.s); return `<div class="lineitem"><span class="pic" style="background:${w}">${P.photo ? pic(P, 1) : ''}</span><span class="t"><b>${e(l.p.name)}${l.s.name ? ', ' + e(l.s.name) : ''}</b><span data-pr="${e(l.k)}">${priceH(l.p, l.s, l.q)}</span></span><span class="side">${stepper(l.k, l.q, l.p.name, l.p.base)}<button class="rm" data-a="rm" data-k="${e(l.k)}" aria-label="Remove ${e(l.p.name)} ${e(l.s.name)}">${BIN}Remove</button></span></div>`; }).join('') || '<p style="padding:24px 0;font-size:17px">Your order is empty. Go back and choose something.</p>'}
       ${L.length ? `<label style="display:block;margin-top:18px;font-weight:600">Note for the shop<textarea id="note" rows="2" maxlength="500" placeholder="Transport name, colour, delivery day" style="margin-top:6px">${e(S.note)}</textarea></label>` : ''}</div></div>
       <div class="foot"><div class="in" style="display:block"><div class="total"><span>Total <b id="qty">${e(qtyOf(L))}</b></span><strong id="tot">${about(L)}${money(sum(L))}</strong></div>${about(L) ? '<p class="muted" style="margin:-4px 0 12px">Items with a per kg rate are weighed when packed. The final amount will show in My orders.</p>' : ''}<button class="btn go" data-a="place" ${L.length && !S.busy ? '' : 'disabled'}>${S.busy ? 'Placing order…' : 'Place order'}</button></div></div></div>`;
   } else if (S.view === 'done') {
     const x = S.last, wa = S.data.shop.whatsapp;
     o.innerHTML = `<div class="over done" role="dialog" aria-label="Order placed"><div class="in"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#0E7A56"/><path d="M18 33l10 10 19-21" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Order placed</h2><p style="font-size:18px">Order ${x.no} for ${x.about}${money(x.total)} has reached ${e(S.data.shop.name)}. See its progress in My orders.</p>${wa ? `<a class="btn line" target="_blank" rel="noopener" href="https://wa.me/91${e(wa)}?text=${encodeURIComponent(x.text)}">Also send on WhatsApp</a>` : ''}<button class="btn dark" data-a="home">Back to catalogue</button></div></div>`;
   } else if (S.view === 'orders') {
-    const st = { new: 'Waiting for the shop', accepted: 'Accepted', sent: 'Sent', cancelled: 'Cancelled' };
-    o.innerHTML = `<div class="over" role="dialog" aria-label="My orders"><div class="title"><button class="icon" data-a="back" aria-label="Back">${BACK}</button><h2>My orders</h2></div><div class="scroll"><div class="in" style="padding:0 16px 40px">${S.orders === null ? '<p style="padding:24px 0">Loading…</p>' : S.orders.map((x, i) => `<div class="past"><div><span>Order ${x.no}</span><span>${orderAbout(x)}${money(x.total)}</span></div><div class="muted">${e(new Date(x.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }))}, <b style="color:${x.status === 'cancelled' ? '#B3261E' : '#0B6446'}">${st[x.status]}</b></div><div style="margin:6px 0 10px">${x.lines.map((l) => `${e(l.name)}${l.size ? ', ' + e(l.size) : ''}: ${num(l.q)} ${e(l.n === 1 ? l.base : many(l.q, l.unit))}${l.byw || l.weighed ? `, ${l.weighed ? 'weighed ' : 'about '}${kgs(l.kg)}` : ''}`).join('<br>')}</div><button class="btn line" style="min-height:46px;font-size:16px" data-a="again" data-i="${i}">Order these again</button></div>`).join('') || '<p style="padding:24px 0;font-size:17px">You have not placed an order yet.</p>'}
-      <button class="link" data-a="signout" style="margin-top:20px;color:#B3261E">Sign out of this phone</button></div></div></div>`;
+    o.innerHTML = `<div class="over grey" role="dialog" aria-label="My orders"><div class="title"><button class="icon" data-a="back" aria-label="Back">${BACK}</button><h2>My orders</h2></div><div class="scroll"><div class="in" style="padding:12px 12px 40px">${S.orders === null ? '<p style="padding:24px 4px">Loading…</p>' : S.orders.map(orderCard).join('') || '<p style="padding:24px 4px;font-size:17px">You have not placed an order yet.</p>'}
+      <button class="link" data-a="signout" style="margin:12px 4px 0;color:#B3261E">Sign out of this phone</button></div></div></div>`;
   }
   const now = $('.scroll', o); if (now) now.scrollTop = top;
   if (S.view === 'item') { if (!S.pic) { const p = S.data.products.find((x) => x.id === S.id), z = !p.photo && p.sizes.find((x) => x.photo); if (z) S.pic = z.id; } ring(); }
+}
+/* A placed order: where it has reached, and every item with its photo. Items can be removed until the shop accepts it. */
+function orderCard(x, i) {
+  const at = { new: 0, accepted: 1, sent: 2 }[x.status], free = x.status === 'new' && !x.lines.some((l) => l.weighed), many = x.lines.length > 4 && !S.all.has(x.no), when = new Date(x.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const ask = (k, text, yes, act) => S.ask === k ? `<div class="ask"><b>${text}</b><div><button class="btn line" data-a="keep">Keep</button><button class="btn stop" ${act}>${yes}</button></div></div>` : '';
+  return `<section class="oc"><div class="ot"><span><b>Order ${x.no}</b><br><span class="muted">${e(when)}</span></span><strong>${orderAbout(x)}${money(x.total)}</strong></div>
+    ${x.status === 'cancelled' ? '<p class="gonebar">Cancelled</p>' : `<ol class="way">${['Placed', 'Accepted', 'Sent'].map((n, y) => `<li class="${y <= at ? 'on' : ''}"${y === at ? ' aria-current="step"' : ''}><i>${y <= at ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg>' : ''}</i>${n}</li>`).join('')}</ol>`}
+    ${(many ? x.lines.slice(0, 3) : x.lines).map((l, y) => { const p = S.data.products.find((z) => z.id === l.p), z = p && p.sizes.find((w) => w.id === l.s), P = p ? own(p, z) : { photo: l.photo || '' }, k = x.no + '|' + y;
+      return `<div class="ol"><span class="pic" style="background:${p ? look(p.cat)[0] : '#E7EAEE'}">${P.photo ? pic(P, 1) : ''}</span><span class="t"><b>${e(l.name)}</b>${l.size ? `<span class="muted">${e(l.size)}</span>` : ''}<span>${num(l.q)} ${e(l.n === 1 ? l.base : many2(l))}${l.byw || l.weighed ? `, ${l.weighed ? 'weighed ' : 'about '}${kgs(l.kg)}` : ''} <span class="muted">at ${money(l.rate)}${l.byw ? ' per kg' : ''}</span></span>${l.bulk ? '<span class="blk">Bulk rate</span>' : ''}</span><span class="am"><strong>${l.byw && !l.weighed ? '<small>about</small>' : ''}${money(l.amount)}</strong>${free ? `<button class="rm" data-a="ask" data-k="${k}" aria-label="Remove ${e(l.name)} ${e(l.size)}">${BIN}</button>` : ''}</span></div>${ask(k, x.lines.length === 1 ? 'This is the only item, so the order will be cancelled.' : 'Remove this item from the order?', x.lines.length === 1 ? 'Cancel order' : 'Remove', `data-a="drop" data-no="${x.no}" data-y="${y}" data-item="${e(l.p + '|' + l.s)}"`)}`; }).join('')}
+    ${many ? `<button class="link more" data-a="allitems" data-no="${x.no}">Show all ${x.lines.length} items</button>` : ''}
+    <div class="os"><span class="muted">Total ${e(totals(x.lines))}</span>${x.note ? `<br><span class="muted">Note:</span> ${e(x.note)}` : ''}${free ? '<br><span class="muted">You can remove items until the shop accepts the order.</span>' : ''}</div>
+    ${ask(x.no + '|', 'Cancel the whole order?', 'Cancel order', `data-a="drop" data-no="${x.no}"`)}<div class="ob"><button class="btn line" data-a="again" data-i="${i}">Order again</button>${free ? `<button class="btn line redline" data-a="ask" data-k="${x.no}|">Cancel order</button>` : ''}</div></section>`;
+}
+const many2 = (l) => many(l.q, l.unit);
+async function drop(b) {
+  if (S.busy) return; S.busy = true; b.disabled = true;
+  try {
+    const whole = b.dataset.y === undefined, r = await rpc('cat_change_order', { p_token: S.token, p_no: +b.dataset.no, p_line: whole ? null : +b.dataset.y, p_item: whole ? null : b.dataset.item }); S.busy = false;
+    if (r.error === 'closed' || r.error === 'signin') return refuse(r.error); S.ask = ''; await fetchOrders();
+    toast(r.error === 'late' ? 'The shop has already accepted this order. Please call the shop to change it.' : r.error ? 'This order has just changed. Please check it again.' : whole ? 'Order cancelled.' : 'Item removed. The total is updated.');
+  } catch { S.busy = false; b.disabled = false; toast('Not changed. Check your internet and try again.'); }
 }
 /* The phone's own Back button closes a sheet instead of leaving the catalogue. */
 function go(view, id = '', swap) { S.view = view; S.id = id; const st = { view, id, depth: ((history.state && history.state.depth) || 0) + (swap ? 0 : 1) }; swap ? history.replaceState(st, '') : history.pushState(st, ''); over(); }
@@ -363,7 +406,7 @@ async function load(quiet) {
 function refuse(why) { if (why === 'closed') return door('closed'); S.token = null; store.set('token', null); door(); }
 async function check() {
   if (!S.token || document.hidden || S.busy) return;
-  try { const r = await rpc('cat_check', { p_token: S.token }); if (r.error) { if (S.data || r.error === 'signin') refuse(r.error); } else if (!S.data || r.version !== S.data.version) await load(true); } catch {}
+  try { const r = await rpc('cat_check', { p_token: S.token }); if (r.error) { if (S.data || r.error === 'signin') refuse(r.error); } else if (!S.data || r.version !== S.data.version) await load(true); if (S.view === 'orders' && !S.ask && !S.busy) await fetchOrders(); } catch {}
 }
 setInterval(check, 15000);
 document.addEventListener('visibilitychange', check);
@@ -392,7 +435,8 @@ async function place() {
     $('#toast').innerHTML = ''; S.cart = {}; S.note = ''; S.orders = null; store.set('cart', null); store.set('key', null); go('done', '', true); list(); bar();
   } catch { S.busy = false; over(); toast('No reply from the shop. Check your internet and press Place order again. It will not be placed twice.'); }
 }
-async function orders() { go('orders'); try { const r = await rpc('cat_my_orders', { p_token: S.token }); if (r.error) return refuse(r.error); S.orders = r.orders; if (S.view === 'orders') over(); } catch { toast('Could not load your orders. Check your internet.'); } }
+async function fetchOrders() { const r = await rpc('cat_my_orders', { p_token: S.token }); if (r.error) return refuse(r.error); const was = JSON.stringify(S.orders); S.orders = r.orders; if (S.view === 'orders' && was !== JSON.stringify(r.orders) || S.view === 'orders' && !S.ask) over(); }
+async function orders() { S.ask = ''; S.all.clear(); go('orders'); try { await fetchOrders(); } catch { toast('Could not load your orders. Check your internet.'); } }
 
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
@@ -409,6 +453,12 @@ document.addEventListener('click', (ev) => {
   else if (a === 'less' || a === 'more') { const k = b.dataset.k, [, z] = find(k); if (!z) return; put(k, (S.cart[k] || 0) + (a === 'more' ? 1 : -1) * (z.step || 1)); showPic(k); patch(); if (!S.view) { redraw(k); const n = document.querySelector(`#list [data-a=${a}][data-k="${CSS.escape(k)}"]`); if (n) n.focus({ preventScroll: true }); } }
   else if (a === 'place') place();
   else if (a === 'orders') orders();
+  else if (a === 'ask') { S.ask = b.dataset.k; over(); const n = $('.ask .stop'); if (n) { n.scrollIntoView({ block: 'nearest' }); n.focus({ preventScroll: true }); } }
+  else if (a === 'keep') { S.ask = ''; over(); }
+  else if (a === 'drop') drop(b);
+  else if (a === 'allitems') { S.all.add(+b.dataset.no); over(); }
+  else if (a === 'rm') { const k = b.dataset.k, q = S.cart[k]; put(k, 0); over(); bar(); toast('Item removed.', () => { put(k, q); if (S.view) over(); bar(); }); }
+  else if (a === 'undo') { const u = S.undo; S.undo = null; $('#toast').innerHTML = ''; if (u) u(); }
   else if (a === 'again') { let miss = 0; for (const l of S.orders[b.dataset.i].lines) { const k = l.p + '|' + l.s, [p, z] = find(k); if (z && !p.out) put(k, whole(p, z, r2(l.q * (l.n || 1)))); else miss++; } go('cart', '', true); toast(miss ? miss + ' of these items are not available now.' : 'Added at today’s prices.'); }
   else if (a === 'retry') start();
   else if (a === 'other' || a === 'signout') { rpc('cat_logout', { p_token: S.token }).catch(() => {}); S.token = null; S.cart = {}; S.orders = null; store.set('token', null); store.set('cart', null); store.set('key', null); S.err = ''; door(); }
