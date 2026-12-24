@@ -37,17 +37,29 @@ h1,h2{font-weight:700;line-height:1.1}
 .shutter{width:210px;height:72%;border:6px solid #46546A;border-bottom:0;background:repeating-linear-gradient(180deg,#C9D0D9 0 18px,#B4BDC9 18px 21px);display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px}
 /* shop */
 .shop{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1240px;margin:0 auto}
-.top{flex:none;padding:14px 16px 0;display:flex;flex-direction:column;gap:10px}
-.name{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.name h1{font-size:23px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.shop{position:relative}
+.top{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:8px;height:60px;padding:0 12px;background:#EEF1F5;transition:transform .2s}
+.top.up{transform:translateY(-100%)}
+.top.up:focus-within{transform:none}
+@media(prefers-reduced-motion:reduce){.top{transition:none}}
+.pick{display:flex;align-items:center;gap:8px;min-width:0;height:46px;margin-right:auto;padding:0 14px 0 5px;border:0;border-radius:23px;background:#fff;font-size:17px}
+.pick b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick svg{flex:none}
+.pick .dot{width:36px;height:36px;box-shadow:none}
+.ic{flex:none;width:46px;height:46px;border:0;border-radius:23px;background:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.mine{flex:none;height:46px;padding:0 14px;border:0;border-radius:23px;background:#fff;color:#1B4FC4;font-weight:700;white-space:nowrap}
+.veil{position:fixed;inset:0;z-index:4;background:rgba(20,33,61,.55)}
+.panel{position:fixed;z-index:5;top:0;left:0;right:0;max-width:640px;max-height:85vh;margin:0 auto;overflow-y:auto;padding:18px 12px 20px;background:#EEF1F5;border-radius:0 0 24px 24px}
 .link{border:0;background:none;min-height:44px;padding:0;color:#1B4FC4;font-weight:600;white-space:nowrap}
-.find{display:flex;align-items:center;gap:10px;height:48px;padding:0 18px;border-radius:24px;background:#fff}
+.find{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:48px;padding:0 18px;border-radius:24px;background:#fff}
 .find:focus-within{outline:3px solid #1B4FC4;outline-offset:1px}
 .find input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:17px}
-.find input::-webkit-search-cancel-button{height:20px}
-.tabs{display:flex;gap:14px;margin:0 -16px;padding:8px 16px 10px;overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;width:68px;padding:0;border:0;background:none;color:#55627A;font-size:14px;line-height:1.15;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:7px}
+.find input::-webkit-search-cancel-button{display:none}
+.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:18px 6px}
+.tabs button{padding:0;border:0;background:none;color:#14213D;font-size:15px;line-height:1.15;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:7px}
+.tabs small{margin-top:-5px;color:#55627A;font-size:13px;font-weight:500}
+.tabs .dot{width:66px;height:66px}
 .dot{position:relative;isolation:isolate;width:60px;height:60px;border-radius:50%;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;box-shadow:0 0 0 3px #fff}
 .dot svg{align-self:center}
 .dot img.cut{width:74%;height:82%}
@@ -55,7 +67,7 @@ h1,h2{font-weight:700;line-height:1.1}
 .cn{max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tabs [aria-pressed=true]{color:#14213D;font-weight:700}
 .tabs [aria-pressed=true] .dot{box-shadow:0 0 0 3px #FFC928,0 0 0 6px #14213D}
-.list{flex:1;min-height:0;overflow-y:auto;padding:4px 12px 110px}
+.list{flex:1;min-height:0;overflow-y:auto;padding:62px 12px 110px}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 16px 0}
 .head h2{font-size:26px;}
 .shelf{display:grid;gap:12px}
@@ -253,19 +265,22 @@ function door(kind) {
 }
 function frame() {
   const d = S.data; document.title = d.shop.name + ' catalogue';
-  $('#app').innerHTML = `<div class="shop"><div class="top"><div class="name"><h1>${e(d.shop.name)}</h1><button class="link" data-a="orders">My orders</button></div>
-    <label class="find"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" aria-label="Search products" placeholder="Search products" autocomplete="off" value="${e(S.q)}"></label>
-    <div class="tabs" id="tabs"></div></div><div class="list" id="list"></div></div><div id="bar"></div>`;
+  $('#app').innerHTML = `<div class="shop"><h1 class="sr">${e(d.shop.name)}</h1><div class="top" id="top"></div><div class="list" id="list"></div></div><div id="bar"></div>`;
   tabs(); list(); bar();
 }
 const face = (p) => p.photo ? p : p.sizes.find((x) => x.photo) || p;
+const GRID = '<svg width="58%" height="58%" viewBox="0 0 24 24" fill="#14213D" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>';
+/* [id, name, picture, how many] for All, New and every category that has products */
+function groups() {
+  const P = S.data.products, dot = (xs, w) => { const p = xs.find((y) => face(y).photo); return `<span class="dot" style="background:${w}">${p ? pic(face(p), 1) : ''}</span>`; }, fresh = P.filter((p) => p.isNew);
+  return [['', 'All items', `<span class="dot" style="background:#fff">${GRID}</span>`, P.length], ...(fresh.length ? [['new', 'New', dot(fresh, '#FFF0C2'), fresh.length]] : []), ...S.data.categories.map((c) => { const xs = P.filter((p) => p.cat === c.id); return [c.id, c.name, dot(xs, LOOK[c.color % LOOK.length][0]), xs.length]; }).filter((g) => g[3])];
+}
+/* One slim line. Search opens in its place; categories open in a panel. */
 function tabs() {
-  const P = S.data.products, used = S.data.categories.filter((c) => P.some((p) => p.cat === c.id)), has = P.some((p) => p.isNew);
-  if (S.cat && S.cat !== 'new' && !used.some((c) => c.id === S.cat)) S.cat = ''; if (!has && S.cat === 'new') S.cat = '';
-  const dot = (xs, w) => { const p = xs.find((y) => face(y).photo); return `<span class="dot" style="background:${w}">${p ? pic(face(p), 1) : ''}</span>`; }, x = $('#tabs').scrollLeft;
-  const all = '<span class="dot" style="background:#fff"><svg width="28" height="28" viewBox="0 0 24 24" fill="#14213D" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>';
-  $('#tabs').innerHTML = [['', 'All', all], ...(has ? [['new', 'New', dot(P.filter((p) => p.isNew), '#FFF0C2')]] : []), ...used.map((c) => [c.id, c.name, dot(P.filter((p) => p.cat === c.id), LOOK[c.color % LOOK.length][0])])].map(([id, n, d]) => `<button data-a="cat" data-id="${e(id)}" aria-pressed="${S.cat === id}">${d}<span class="cn">${e(n)}</span></button>`).join('');
-  $('#tabs').scrollLeft = x;
+  const gs = groups(); let g = gs.find((x) => x[0] === S.cat); if (!g) { S.cat = ''; g = gs[0]; }
+  const t = $('#top'), glass = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+  if (S.find) { if (!$('#q')) t.innerHTML = `<label class="find">${glass}<input id="q" type="search" enterkeyhint="search" aria-label="Search products" placeholder="${S.cat ? 'Search in ' + e(g[1]) : 'Search products'}" autocomplete="off" value="${e(S.q)}"></label><button class="ic" data-a="nofind" aria-label="Close search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`; return; }
+  t.innerHTML = `<button class="pick" data-a="cats" aria-haspopup="dialog">${g[2]}<b>${e(g[1])}</b>${CH(false)}</button><button class="ic" data-a="find" aria-label="Search products">${glass}</button><button class="mine" data-a="orders">My orders</button>`;
 }
 const cols = () => { const w = innerWidth; return w < 600 ? 2 : w < 900 ? 3 : w < 1100 ? 4 : 5; };
 function sizeLine(p) { const n = p.sizes.map((z) => z.name).filter(Boolean), t = n.join(', '); return n.length < 2 ? n[0] || '' : t.length <= 20 ? t : n.length + ' choices'; }
@@ -290,6 +305,9 @@ const stepper = (k, q, what, base) => `<div class="step${q ? ' on' : ''}" data-s
 function over() {
   const o = $('#over'), old = $('.scroll', o), top = old && o.dataset.v === S.view + S.id ? old.scrollTop : 0; o.dataset.v = S.view + S.id;
   if (!S.view || !S.data) { o.innerHTML = ''; return; }
+  if (S.view === 'cats') {
+    o.innerHTML = `<div class="veil" data-a="back"></div><div class="panel" role="dialog" aria-label="Categories"><div class="tabs">${groups().map(([id, n, d, c]) => `<button data-a="cat" data-id="${e(id)}" aria-pressed="${S.cat === id}">${d}<span class="cn">${e(n)}</span><small>${c}</small></button>`).join('')}</div></div>`; return;
+  }
   if (S.view === 'item') {
     const p = S.data.products.find((x) => x.id === S.id); if (!p) { S.view = ''; o.innerHTML = ''; return; }
     const [w, s] = look(p.cat), L = lines(), many = p.sizes.some((z) => z.photo), big = p.sizes.find((z) => z.id === S.pic && z.photo) || (p.photo ? p : own(p, p.sizes.find((z) => z.photo)));
@@ -315,7 +333,7 @@ function over() {
 }
 /* The phone's own Back button closes a sheet instead of leaving the catalogue. */
 function go(view, id = '', swap) { S.view = view; S.id = id; const st = { view, id, depth: ((history.state && history.state.depth) || 0) + (swap ? 0 : 1) }; swap ? history.replaceState(st, '') : history.pushState(st, ''); over(); }
-addEventListener('popstate', (ev) => { const s = ev.state || {}; S.view = s.view === 'done' && !S.last ? '' : s.view || ''; S.id = s.id || ''; if (!S.data) return; over(); if (!S.view) { list(); bar(); } });
+addEventListener('popstate', (ev) => { const s = ev.state || {}; S.view = s.view === 'done' && !S.last ? '' : s.view || ''; S.id = s.id || ''; if (!S.data) return; over(); if (!S.view) { list(); bar(); lastY = $('#list').scrollTop; $('#top').classList.remove('up'); } });
 
 /* ---- talking to the shop ---- */
 async function load(quiet) {
@@ -375,7 +393,10 @@ document.addEventListener('click', (ev) => {
   else if (a === 'cart') { go('cart'); }
   else if (a === 'back') history.back();
   else if (a === 'home') history.go(-((history.state && history.state.depth) || 1));
-  else if (a === 'cat') { S.cat = b.dataset.id; tabs(); list(); $('#list').scrollTop = 0; }
+  else if (a === 'cats') go('cats');
+  else if (a === 'cat') { S.cat = b.dataset.id; tabs(); list(); $('#list').scrollTop = 0; history.back(); }
+  else if (a === 'find') { S.find = true; tabs(); $('#q').focus(); }
+  else if (a === 'nofind') { S.find = false; const had = S.q; S.q = ''; tabs(); if (had) { list(); $('#list').scrollTop = 0; } }
   else if (a === 'less' || a === 'more') { const k = b.dataset.k, [, z] = find(k); if (!z) return; put(k, (S.cart[k] || 0) + (a === 'more' ? 1 : -1) * (z.step || 1)); showPic(k); patch(); if (!S.view) { redraw(k); const n = document.querySelector(`#list [data-a=${a}][data-k="${CSS.escape(k)}"]`); if (n) n.focus({ preventScroll: true }); } }
   else if (a === 'place') place();
   else if (a === 'orders') orders();
@@ -389,6 +410,9 @@ document.addEventListener('input', (ev) => {
   else if (t.id === 'note') { S.note = t.value; store.set('key', null); }
   else if (t.dataset.q) { t.value = t.value.replace(find(t.dataset.q)[0]?.base === 'kg' ? /[^\d.]/g : /\D/g, '').slice(0, 8); put(t.dataset.q, t.value); patch(); }
 });
+/* The line slides away while going down the list and returns on the way up. */
+let lastY = 0;
+document.addEventListener('scroll', (ev) => { const l = ev.target; if (l.id !== 'list') return; const y = l.scrollTop, t = $('#top'); if (Math.abs(y - lastY) < 6 && y > 0) return; t.classList.toggle('up', y > lastY && y > 80 && !S.find); lastY = y; }, true);
 document.addEventListener('focusin', (ev) => { if (ev.target.dataset.q) ev.target.select(); });
 document.addEventListener('focusout', (ev) => { const t = ev.target, k = t.dataset.q; if (!k || !S.data) return; const [p, z] = find(k), q = S.cart[k] || 0; if (z && q) { const w = whole(p, z, q); if (w !== q) { put(k, w); toast(`Sold in sets of ${num(z.step)} ${p.base}. Changed to ${num(w)}.`); /* later, so a tap on another button is not lost */ setTimeout(patch, 250); } } t.value = S.cart[k] || 0; if (!S.view) setTimeout(() => { if (!S.view && !(document.activeElement && document.activeElement.dataset.q === k)) redraw(k); }, 250); });
 function showPic(k) { const [p, z] = find(k); if (!z || !z.photo || S.view !== 'item' || S.pic === z.id) return; S.pic = z.id; $('#big').innerHTML = pic(z); }
