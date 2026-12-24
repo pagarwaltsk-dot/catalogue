@@ -206,9 +206,9 @@ const ck = (a, data, on, label) => `<label class="hit"><input type="checkbox" da
 /* Everything in the back end is arranged by category, in the same order as the customer sees, then by name. */
 const groups = () => { const xs = found().sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })); return S.cats.map((c) => [c, xs.filter((p) => p.category_id === c.id)]).filter(([, x]) => x.length); };
 function vProducts() {
-  $('#main').innerHTML = `<div class="hd"><h1>Products</h1><span class="row" style="flex-wrap:nowrap"><button class="b" data-a="book">QR book</button><button class="b p" data-a="pnew">Add product</button></span></div><input type="search" data-s="q" aria-label="Search products" placeholder="Search products" value="${e(S.q)}">${catSeg()}<div id="rows"></div>`; rowsP();
+  $('#main').innerHTML = `<div class="hd"><h1>Products</h1><button class="b p" data-a="pnew">Add product</button></div><input type="search" data-s="q" aria-label="Search products" placeholder="Search products" value="${e(S.q)}">${catSeg()}<div id="rows"></div>`; rowsP();
 }
-const found = () => { const w = S.q.toLowerCase().split(/\s+/).filter(Boolean); return S.products.filter((p) => (!S.cat || p.category_id === S.cat) && w.every((x) => String(p.no) === x || (p.name + ' ' + p.sizes.map((s) => s.name).join(' ')).toLowerCase().includes(x))); };
+const found = () => { const w = S.q.toLowerCase().split(/\s+/).filter(Boolean); return S.products.filter((p) => (!S.cat || p.category_id === S.cat) && w.every((x) => (p.name + ' ' + p.sizes.map((s) => s.name).join(' ')).toLowerCase().includes(x))); };
 const today = () => new Date(Date.now() + 19800000).toISOString().slice(0, 10);
 const none = (t) => `<p class="muted" style="padding:24px 0;font-size:17px">${t}</p>`;
 function rowsP() {
@@ -279,37 +279,12 @@ function vSettings() {
   <section><h2>Your catalogue link</h2><p style="margin:6px 0 10px">${e(LINK)}</p><button class="b" data-a="copy">Copy link</button></section></div>`;
 }
 
-/* ---- the printed QR book ---- */
-const BOOK = { lang: '', off: new Set(), url: '', busy: false };
-const getJs = (src) => new Promise((ok, no) => { const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = () => no(new Error('Could not open the book maker. Check your internet and try again.')); document.head.append(x); });
-const bookCats = () => S.cats.map((c) => [c, S.products.filter((p) => p.category_id === c.id && !p.hidden).length]).filter((x) => x[1]);
-function bookForm() {
-  const xs = bookCats(), n = xs.reduce((a, [c, k]) => a + (BOOK.off.has(c.id) ? 0 : k), 0);
-  $('#over').innerHTML = `<div class="over" role="dialog" aria-label="QR book"><div class="hd"><h1>QR book</h1><button class="b t" data-a="bookshut">Close</button></div><div class="form"><p class="muted">A PDF to print on A4 paper, with a QR code and number for every item. Rates are not printed. A code stays the same when you change the name, photo or rate.</p>
-  <label class="f">Second language for names<select data-book="lang">${[['', 'English only'], ['hi', 'Hindi'], ['as', 'Assamese'], ['bn', 'Bengali']].map(([v, t]) => `<option value="${v}" ${v === BOOK.lang ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-  <div class="f">Categories in the book${xs.map(([c, k]) => `<label class="ck"><input type="checkbox" data-book="cat" data-id="${c.id}" ${BOOK.off.has(c.id) ? '' : 'checked'}>${e(c.name)} (${k})</label>`).join('')}</div>
-  <div id="bookgo">${BOOK.url ? `<p class="green" style="font-weight:600;margin-bottom:10px">The book is ready.</p><a class="b p w" style="min-height:54px;font-size:18px" download="${e(S.shop.name.replace(/[^\w ]/g, '').trim() || 'Shop')} QR book.pdf" href="${BOOK.url}">Download PDF</a>` : `<button class="b p w" style="min-height:54px;font-size:18px" data-a="bookmake" ${n ? '' : 'disabled'}>Make the book, ${n} items</button>`}</div></div></div>`;
-}
-const bookOld = () => { if (BOOK.url) URL.revokeObjectURL(BOOK.url); BOOK.url = ''; };
-async function bookMake() {
-  if (BOOK.busy) return; BOOK.busy = true; const say = (t) => { const p = $('#bookgo'); if (p) p.innerHTML = `<p role="status" style="font-size:18px;font-weight:600">${t}</p><p class="muted">Keep this page open.</p>`; };
-  document.querySelectorAll('[data-book]').forEach((x) => { x.disabled = true; }); say('Starting the book…');
-  try {
-    if (!$('#bookfont')) document.head.insertAdjacentHTML('beforeend', '<link id="bookfont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400..800&family=Noto+Sans+Devanagari:wght@400..800&display=swap">');
-    await new Promise((ok) => { const l = $('#bookfont'); if (l.sheet) return ok(); l.onload = l.onerror = ok; setTimeout(ok, 5000); });
-    if (!window.WORDS) await getJs('lang.js'); if (!window.qrcode) await getJs('qrcode.js'); if (!window.makeBook) await getJs('book.js');
-    const b = await window.makeBook({ name: S.shop.name, link: LINK, cats: S.cats.filter((c) => !BOOK.off.has(c.id)), products: S.products.filter((p) => !p.hidden), looks: LOOK, photo: photoUrl, lang: BOOK.lang, step: (i, n) => { if (!BOOK.busy) throw new Error('stopped'); say(`Page ${i} of ${n}`); } });
-    bookOld(); BOOK.url = URL.createObjectURL(b);
-  } catch (x) { if (BOOK.busy) toast(x.message || 'The book could not be made. Try again.'); }
-  const on = BOOK.busy; BOOK.busy = false; if (on && $('#bookgo')) bookForm();
-}
-
 /* ---- product form ---- */
 const blankSize = (d = [{ k: 'Weight', v: '' }]) => ({ id: uid(), name: '', kg: '', photo: '', photo_cut: false, rates: {}, bulk: {}, min: '', step: '', details: d });
 function pform() {
   const p = S.ed, [w, s] = look(p.category_id), o = $('#over'), top = $('.over', o) ? $('.over', o).scrollTop : 0;
   const pick = (path, xs, v) => `<select data-b="${path}" data-other="1">${[...new Set([...xs, v])].filter(Boolean).map((x) => `<option ${x === v ? 'selected' : ''}>${e(x)}</option>`).join('')}<option value="__">Other…</option></select>`;
-  o.innerHTML = `<div class="over" role="dialog" aria-label="Product"><div class="hd"><h1>${p.id ? 'Edit product' : 'Add product'}${p.id && p.no ? ` <small class="muted" style="font-size:17px;white-space:nowrap">No. ${p.no}</small>` : ''}</h1><button class="b t" data-a="close">Close</button></div>
+  o.innerHTML = `<div class="over" role="dialog" aria-label="Product"><div class="hd"><h1>${p.id ? 'Edit product' : 'Add product'}</h1><button class="b t" data-a="close">Close</button></div>
   <div style="background:${w}"><div class="photo">${p.photo ? pic(p) : '<button class="b d" style="align-self:center" data-a="photo">Add photo</button>'}${p.photo ? '<button class="b" style="position:absolute;top:10px;right:12px" data-a="photo">Change photo</button>' : ''}</div></div><div style="height:10px;background:${s}"></div>
   <div class="form">${S.ph.main ? `<label class="ck"><input type="checkbox" data-a="cut" data-t="main" ${p.photo_cut ? 'checked' : ''}>Blend the white background into the shelf</label>` : ''}
   <label class="f">Product name<input data-b="name" maxlength="80" value="${e(p.name)}"></label>
@@ -419,7 +394,6 @@ const A = {
   oopen: (b) => { S.open = b.getAttribute('aria-expanded') === 'true' ? '' : b.dataset.id; vOrders(); },
   ost: (b) => { const o = by(S.orders, b.dataset.id), v = b.dataset.v; if (v === 'cancelled' && !confirm(`Cancel order ${o.no} from ${o.customer_name}?`)) return; if (v === 'sent' && toWeigh(o) && !confirm(`The actual weight is not filled for ${toWeigh(o)} item(s). Mark as sent with the approximate amount?`)) return; return tryIt(async () => { const r = await call('PATCH', tbl('orders') + `?id=eq.${o.id}&status=eq.${o.status}`, { status: v }, one); if (!r || !r.length) { await getOrders(); draw(); throw new Error('This order had just changed. Please check it again.'); } swap(S.orders, r[0]); S.open = o.id; draw(); toast(`Order ${o.no}: ${ST[v].toLowerCase()}.`); }, b); },
   print: (b) => { const o = by(S.orders, b.dataset.id); $('#print').innerHTML = `<h1>${e(S.shop.name)}</h1><p>Order ${o.no}, ${e(when(o.created_at))}<br><b>${e(o.customer_name)}</b>, ${e(o.phone)}</p><table><tr><th>Product</th><th>Quantity</th><th class="r">Rate</th><th class="r">Amount</th></tr>${o.lines.map((l) => `<tr><td>${e(l.name)}${l.size ? ', ' + e(l.size) : ''}</td><td>${e(qtyText(l) + kgText(l))}</td><td class="r">${money(l.rate)}${l.byw ? ' /kg' : ''}</td><td class="r">${money(l.amount)}</td></tr>`).join('')}<tr><th>Total</th><th colspan="2">${e(totals(o.lines))}</th><th class="r">${orderAbout(o)}${money(o.total)}</th></tr></table>${o.note ? `<p>Note: ${e(o.note)}</p>` : ''}`; print(); },
-  book: () => { bookOld(); bookForm(); }, bookmake: () => bookMake(), bookshut: () => { BOOK.busy = false; bookOld(); $('#over').innerHTML = ''; },
   pnew: () => { if (!S.cats.length) return toast('Add a category in Settings first.'); openP(); }, pedit: (b) => openP(by(S.products, b.dataset.id)),
   close: () => { if (S.ed && S.dirty && !confirm('Close without saving?')) return; shut(); },
   photo: (b) => { S.pt = b.dataset.t || 'main'; $('#file').click(); }, cut: (b) => tryIt(() => usePhoto(b.dataset.t, b.checked, true)),
@@ -429,7 +403,7 @@ const A = {
   zdadd: (b) => { const z = S.ed.sizes[+b.dataset.i]; (z.details = z.details || []).push({ k: '', v: '' }); pform(); }, zddel: (b) => { S.ed.sizes[+b.dataset.i].details.splice(+b.dataset.j, 1); S.dirty = true; pform(); },
   dadd: () => { S.ed.details.push({ k: '', v: '' }); pform(); }, ddel: (b) => { S.ed.details.splice(+b.dataset.i, 1); S.dirty = true; pform(); },
   psave: (b) => tryIt(saveP, b),
-  pcopy: () => { if (S.dirty) return toast('Save this product first, then make a copy.'); const p = S.ed; delete p.id; delete p.no; p.name += ' copy'; p.isNew = true; p.new_until = null; p.sizes.forEach((z) => { z.id = uid(); }); S.dirty = true; pform(); $('.over').scrollTop = 0; toast('This is the copy. Change it and save.'); },
+  pcopy: () => { if (S.dirty) return toast('Save this product first, then make a copy.'); const p = S.ed; delete p.id; p.name += ' copy'; p.isNew = true; p.new_until = null; p.sizes.forEach((z) => { z.id = uid(); }); S.dirty = true; pform(); $('.over').scrollTop = 0; toast('This is the copy. Change it and save.'); },
   pdel: (b) => { const p = S.ed; if (!confirm(`Delete ${p.name}? Old orders keep their details. This cannot be undone.`)) return; return tryIt(async () => { await del('products', p.id); const ph = photosOf(by(S.products, p.id)); S.products = S.products.filter((x) => x.id !== p.id); ph.forEach(dropPhoto); shut(); draw(); toast('Deleted.'); }, b); },
   bulk: () => { BK.v = ''; bulkForm(); },
   bulkgo: (b) => tryIt(async () => { await chain; await getProducts(); const xs = [...plan().after.values()]; if (!xs.length) return toast('Nothing to change.'); await saveMany(xs, 'New rates are saved.'); }, b),
@@ -460,8 +434,7 @@ document.addEventListener('input', (ev) => {
 });
 document.addEventListener('change', (ev) => {
   const t = ev.target, d = t.dataset;
-  if (d.book) { if (d.book === 'lang') BOOK.lang = t.value; else t.checked ? BOOK.off.delete(d.id) : BOOK.off.add(d.id); bookOld(); const y = $('.over').scrollTop; bookForm(); $('.over').scrollTop = y; }
-  else if (d.w && S.ed) { S.ed.by_weight = !!t.value; S.dirty = true; pform(); }
+  if (d.w && S.ed) { S.ed.by_weight = !!t.value; S.dirty = true; pform(); }
   else if (d.kg) {
     const [id, i] = d.kg.split('|'), v = t.value.trim(), o0 = by(S.orders, id);
     if (!v) { t.value = o0.lines[i].weighed ? o0.lines[i].kg : ''; return; }

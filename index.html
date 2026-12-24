@@ -61,23 +61,6 @@ h1,h2{font-weight:700;line-height:1.1}
 .pick b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pick svg{flex:none}
 .pick .dot{width:36px;height:36px;box-shadow:none}
-.two{flex:none;display:flex;padding:0 2px;border-radius:23px;background:#fff}
-.two .ic{width:42px;border-radius:21px;background:none}
-/* scanner for the printed book */
-.cam{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;background:#0B1220;color:#fff}
-.view{flex:1;position:relative;min-height:0;overflow:hidden}
-.view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.view .icon{position:absolute;top:12px;left:12px;z-index:2}
-.aim{position:absolute;left:50%;top:50%;width:min(66vw,42vh,300px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:28px;box-shadow:0 0 0 200vmax rgba(11,18,32,.5)}
-.aim::before{content:"";position:absolute;inset:-5px;border-radius:32px;border:6px solid #FFC928;mask:linear-gradient(90deg,#000 26%,#0000 0 74%,#000 0) ,linear-gradient(#000 26%,#0000 0 74%,#000 0);-webkit-mask:linear-gradient(90deg,#000 26%,#0000 0 74%,#000 0),linear-gradient(#000 26%,#0000 0 74%,#000 0);-webkit-mask-composite:source-in;mask-composite:intersect}
-.say{position:absolute;left:16px;right:16px;bottom:16px;z-index:1;text-align:center;font-size:18px;font-weight:600;line-height:1.35}
-.say.bad{left:50%;right:auto;width:max-content;max-width:calc(100% - 32px);transform:translateX(-50%);padding:10px 16px;border-radius:12px;background:#FFC928;color:#14213D}
-.bynum{flex:none;padding:14px 16px calc(16px + env(safe-area-inset-bottom));background:#fff;color:#14213D;border-radius:20px 20px 0 0}
-.bynum label{display:block;margin-bottom:8px;font-weight:600}
-.bynum div{display:flex;gap:10px;max-width:440px}
-.bynum input{flex:1;min-width:0;height:54px;padding:0 14px;border:2px solid #8390A5;border-radius:12px;font-size:22px;font-weight:700}
-.bynum .btn{flex:none;width:auto;padding:0 24px}
-.foot .btn svg{flex:none;margin-right:6px;vertical-align:-4px}
 .ic{flex:none;width:46px;height:46px;border:0;border-radius:23px;background:#fff;display:flex;align-items:center;justify-content:center;padding:0}
 .mine{flex:none;height:46px;padding:0 14px;border:0;border-radius:23px;background:#fff;color:#1B4FC4;font-weight:700;white-space:nowrap}
 .veil{position:fixed;inset:0;z-index:4;background:rgba(20,33,61,.55)}
@@ -144,7 +127,6 @@ img.cut{mix-blend-mode:multiply}
 :root:not(:lang(en)) :is(h1,h2,h3,.info b,.tabs button,.bar strong,.rib,.tag){line-height:1.35}
 :root:not(:lang(en)) .bar .btn,:root:not(:lang(en)) .mine{font-size:16px}
 .pick .dot{flex:none}
-@media(max-width:379px){.top{gap:6px;padding:0 8px}.two .ic{width:38px}.mine{padding:0 10px;font-size:15px}.pick{gap:6px;padding:0 12px 0 14px}.pick .dot{display:none}}
 .bar .btn{white-space:nowrap}
 :root:not(:lang(en)) .foot .btn,:root:not(:lang(en)) .ob .btn{min-width:0;padding:4px 10px;font-size:16px;line-height:1.25;white-space:normal}
 @media(max-width:379px){.langs{gap:6px}.langs button{padding:0 7px;font-size:15px}.tag{font-size:20px}.tag small{font-size:13px}.buy{margin:4px 8px 10px 10px;gap:4px}}
@@ -255,7 +237,6 @@ const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFra
 const r2 = (n) => Math.round(n * 100 + 1e-6) / 100;
 const store = { get(k) { try { return localStorage.getItem('cat_' + k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem('cat_' + k) : localStorage.setItem('cat_' + k, v); } catch {} } };
 const BACK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-const QR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 3.5h6.5v6.5H3.5zM14 3.5h6.5v6.5H14zM3.5 14h6.5v6.5H3.5z"/><path d="M14 14h2.6v2.6M20.5 13v4M14 20.5h2.5M19.6 20.5h.9" stroke-linecap="round"/></svg>';
 const BIN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
 const S = { ask: '', shop: null, all: new Set(), token: store.get('token'), data: null, q: '', cat: '', view: '', id: '', cart: {}, note: '', hot: new Set(), show: new Set(), pic: '', orders: null, last: null, busy: false, err: '', phone: store.get('phone') || '' };
 try { S.shop = JSON.parse(store.get('shop')); } catch {}
@@ -350,7 +331,7 @@ const orderAbout = (o) => o.lines.some((l) => l.byw && !l.weighed) ? ab() : '';
 
 /* ---- screens ---- */
 function door(kind) {
-  camOff(); S.data = null; S.view = ''; $('#over').innerHTML = '';
+  S.data = null; S.view = ''; $('#over').innerHTML = '';
   const shop = S.shop || { name: '', phone: '' };
   document.title = T('{0} catalogue', shop.name || '').trim();
   const field = (line) => `<div class="field">${langs()}<div><h1 class="mark${(shop.name || '').length > 8 ? ' mid' : ''}">${e(shop.name) || '&nbsp;'}</h1>${line ? `<p>${line}</p>` : ''}</div></div>`;
@@ -390,7 +371,7 @@ function tabs() {
   const gs = groups(); let g = gs.find((x) => x[0] === S.cat); if (!g) { S.cat = ''; g = gs[0]; }
   const t = $('#top'), glass = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
   if (S.find) { if (!$('#q')) t.innerHTML = `<label class="find">${glass}<input id="q" type="search" enterkeyhint="search" aria-label="${T('Search products')}" placeholder="${T('Search all items')}" autocomplete="off" value="${e(S.q)}"></label><button class="ic" data-a="nofind" aria-label="${T('Close search')}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`; return; }
-  t.innerHTML = `<button class="pick" data-a="cats" aria-haspopup="dialog">${g[2]}<b>${e(g[1])}</b>${CH(false)}</button><span class="two"><button class="ic" data-a="find" aria-label="${T('Search products')}">${glass}</button><button class="ic" data-a="scan" aria-label="${T('Scan a QR code from the book')}">${QR}</button></span><button class="mine" data-a="orders">${T('My orders')}</button>`;
+  t.innerHTML = `<button class="pick" data-a="cats" aria-haspopup="dialog">${g[2]}<b>${e(g[1])}</b>${CH(false)}</button><button class="ic" data-a="find" aria-label="${T('Search products')}">${glass}</button><button class="mine" data-a="orders">${T('My orders')}</button>`;
 }
 const cols = () => { const w = innerWidth; return w < 600 ? 2 : w < 900 ? 3 : w < 1100 ? 4 : 5; };
 function sizeLine(p) { const n = p.sizes.map((z) => N(z.name)).filter(Boolean), t = n.join(', '); return n.length < 2 ? n[0] || '' : t.length <= 20 ? t : T('{0} choices', n.length); }
@@ -405,7 +386,7 @@ function list() {
   const words = S.q.toLowerCase().split(/\s+/).filter(Boolean), d = S.data, at = {}; d.categories.forEach((c, i) => { at[c.id] = [i, c.name]; });
   /* A word can be typed in any of the languages. */
   const hay = (p) => p.hay || (p.hay = [...TONGUES.map(([l]) => N(p.name, l) + ' ' + N((at[p.cat] || [])[1], l)), p.name, (at[p.cat] || [])[1], ...p.sizes.map((s) => s.name), ...[p, ...p.sizes].flatMap((z) => (z.details || []).flatMap((x) => [x.k, x.v]))].join(' ').toLowerCase());
-  const hit = d.products.filter((p) => (words.length || !S.cat || (S.cat === 'new' ? p.isNew : p.cat === S.cat)) && (words.every((w) => hay(p).includes(w)) || String(p.no) === S.q.trim())).sort((a, b) => (String(b.no) === S.q.trim()) - (String(a.no) === S.q.trim()) || (at[a.cat] || [99])[0] - (at[b.cat] || [99])[0]);
+  const hit = d.products.filter((p) => (words.length || !S.cat || (S.cat === 'new' ? p.isNew : p.cat === S.cat)) && words.every((w) => hay(p).includes(w))).sort((a, b) => (at[a.cat] || [99])[0] - (at[b.cat] || [99])[0]);
   $('#list').innerHTML = hit.length ? `<div class="shelf" style="grid-template-columns:repeat(${cols()},minmax(0,1fr))">${hit.map(card).join('')}</div>` : `<p style="padding:40px 24px;font-size:17px" class="muted">${d.products.length ? T('Nothing matches that. Try a shorter word.') : T('Products will appear here soon.')}</p>`;
 }
 function bar() {
@@ -415,9 +396,7 @@ function bar() {
 const stepper = (k, q, what, base) => `<div class="step${q ? ' on' : ''}" data-step="${e(k)}"><button data-a="less" data-k="${e(k)}" aria-label="${T('Less, {0}', e(what))}">−</button><label><input inputmode="${base === 'kg' ? 'decimal' : 'numeric'}" data-q="${e(k)}" value="${q}" style="width:${Math.max(2, String(q).length) + .6}ch" aria-label="${T('Quantity in {0}, {1}', e(N(base)), e(what))}">${e(N(base))}</label><button data-a="more" data-k="${e(k)}" aria-label="${T('More, {0}', e(what))}">+</button></div>`;
 function over() {
   const o = $('#over'), old = $('.scroll', o), top = old && o.dataset.v === S.view + S.id ? old.scrollTop : 0; o.dataset.v = S.view + S.id;
-  if (!S.view || !S.data) { camOff(); o.innerHTML = ''; return; }
-  if (S.view !== 'scan') camOff();
-  if (S.view === 'scan') return scanView();
+  if (!S.view || !S.data) { o.innerHTML = ''; return; }
   if (S.view === 'cats') {
     o.innerHTML = `<div class="veil" data-a="back"></div><div class="panel" role="dialog" aria-label="${T('Categories')}">${langs()}<div class="tabs">${groups().map(([id, n, d, c]) => `<button data-a="cat" data-id="${e(id)}" aria-pressed="${S.cat === id}">${d}<span class="cn">${e(n)}</span><small>${c}</small></button>`).join('')}</div></div>`; return;
   }
@@ -429,7 +408,7 @@ function over() {
     o.innerHTML = `<div class="over" role="dialog" aria-label="${e(N(p.name))}">${many ? top1 : ''}<div class="scroll">${many ? '' : top1}<div class="in body"><h2>${e(N(p.name))}</h2>${N(p.name) !== p.name ? `<p class="muted" lang="en">${e(p.name)}</p>` : ''}${p.out ? `<p class="err" style="margin-top:14px;font-size:17px">${T('Out of stock right now')}</p>` : ''}
       ${p.sizes.map((z) => { const k = p.id + '|' + z.id, q = S.cart[k] || 0; return `<div class="size">${z.name || many ? `<div class="sh">${many ? `<button class="mini" data-a="pic" data-id="${e(z.id)}" aria-label="${T('Show photo of {0}', e(N(z.name)))}" style="background:${w}">${pic(own(p, z), 1)}</button>` : ''}<h3>${e(N(z.name))}</h3></div>` : ''}
         <div class="unit"><div data-pr="${e(k)}">${priceH(p, z, q)}</div>${p.out ? '' : stepper(k, q, N(z.name || p.name), p.base)}</div>${z.step > 0 ? `<div class="muted" style="margin:-4px 0 8px">${T('Sold in sets of {0} {1}', num(z.step), e(N(p.base)))}</div>` : ''}<div data-more="${e(k)}">${moreH(p, z, q, k)}</div></div>`; }).join('')}
-      </div></div><div class="foot"><div class="in">${S.byScan ? `<button class="btn line" data-a="scan">${QR}${T('Scan next item')}</button>` : `<button class="btn line" data-a="back">${T('Add more items')}</button>`}<button class="btn go" data-a="cart" id="ordbtn" ${L.length ? '' : 'hidden'}>${T('Order {0}|buy', about(L) + money(sum(L)))}</button></div></div></div>`;
+      </div></div><div class="foot"><div class="in"><button class="btn line" data-a="back">${T('Add more items')}</button><button class="btn go" data-a="cart" id="ordbtn" ${L.length ? '' : 'hidden'}>${T('Order {0}|buy', about(L) + money(sum(L)))}</button></div></div></div>`;
   } else if (S.view === 'cart') {
     const L = lines();
     o.innerHTML = `<div class="over" role="dialog" aria-label="${T('My order')}"><div class="title"><button class="icon" data-a="back" aria-label="${T('Back')}">${BACK}</button><h2>${T('My order')}</h2></div><div class="scroll"><div class="in" style="padding:0 16px 20px">${L.map((l) => { const [w, s] = look(l.p.cat);
@@ -479,7 +458,7 @@ async function load(quiet) {
     const old = S.data, was = {}; if (old) old.products.forEach((p) => { was[p.id] = JSON.stringify([p.byw, p.sizes]); });
     S.hot = new Set(old ? d.products.filter((p) => was[p.id] && was[p.id] !== JSON.stringify([p.byw, p.sizes])).map((p) => p.id) : []);
     S.data = d; S.shop = d.shop; const before = Object.keys(S.cart).length, L = lines(); store.set('cart', JSON.stringify(S.cart));
-    if (old && $('#list')) { tabs(); list(); bar(); const a = document.activeElement; if (!(a && a.closest && a.closest('#over') && /INPUT|TEXTAREA/.test(a.tagName))) over(); else patch(); } else { frame(); over(); if (S.jump) { const j = S.jump; S.jump = null; jump(j); } }
+    if (old && $('#list')) { tabs(); list(); bar(); const a = document.activeElement; if (!(a && a.closest && a.closest('#over') && /INPUT|TEXTAREA/.test(a.tagName))) over(); else patch(); } else { frame(); over(); }
     if (old && L.length < before) toast(T('An item in your order is no longer available and was removed.'));
     if (S.hot.size) setTimeout(() => { S.hot.clear(); document.querySelectorAll('.hot').forEach((x) => x.classList.remove('hot')); }, 8000);
   } catch (x) {
@@ -521,60 +500,14 @@ async function place() {
   } catch { S.busy = false; over(); toast(T('No reply from the shop. Check your internet and press Place order again. It will not be placed twice.')); }
 }
 async function fetchOrders() { const r = await rpc('cat_my_orders', { p_token: S.token }); if (r.error) return refuse(r.error); const was = JSON.stringify(S.orders); S.orders = r.orders; if (S.view === 'orders' && was !== JSON.stringify(r.orders) || S.view === 'orders' && !S.ask) over(); }
-/* ---- the printed QR book: ?p=214 opens a product, ?c=3 opens a category ---- */
-function jumpOf(text) { try { const u = new URL(text), m = u.host.replace(/^www\./, '').toLowerCase() === location.host && u.search.match(/[?&]([pc])=(\d{1,7})\b/i); return m ? { [m[1].toLowerCase()]: +m[2] } : null; } catch { return null; } }
-/* Opens what the code stands for. An item that is no longer sold opens its category. Says false when there is no such number. */
-function jump(j) {
-  const scan = S.view === 'scan', D = S.data, p = j.p && D.products.find((x) => x.no === j.p), gone = j.p && D.gone && D.gone[j.p], c = D.categories.find((x) => j.c ? x.no === j.c : x.id === gone);
-  if (p) { S.byScan = true; S.pic = ''; S.show.clear(); go('item', p.id, scan); return true; }
-  const near = c && D.products.some((x) => x.cat === c.id); if (!near && !gone && !j.c) return false;
-  S.find = false; S.q = ''; S.cat = near ? c.id : ''; tabs(); list(); $('#list').scrollTop = 0; if (scan) history.back();
-  if (!j.c || !near) toast(T(near ? 'This item is not available now. Here are similar items.' : 'This item is not available now.')); return true;
-}
-const cam = { id: 0, stream: null };
-function camOff() { cam.id++; if (cam.stream) cam.stream.getTracks().forEach((t) => t.stop()); cam.stream = null; }
-function scanView() {
-  if ($('.cam')) return;
-  $('#over').innerHTML = `<div class="cam" role="dialog" aria-label="${T('Scan a QR code from the book')}"><div class="view"><video muted playsinline autoplay></video><div class="aim"></div><button class="icon" data-a="back" aria-label="${T('Back to catalogue')}">${BACK}</button><p class="say" role="status">${T('Hold the phone over the QR code in the book')}</p></div>
-    <div class="bynum"><label for="num">${T('Or type the number beside the QR code')}</label><div><input id="num" inputmode="numeric" maxlength="7" autocomplete="off" enterkeyhint="go"><button class="btn dark" data-a="bynum">${T('Open')}</button></div></div></div>`;
-  camOn();
-}
-function camSay(m) { const p = $('.say'); if (p) { p.textContent = m; p.classList.add('bad'); } }
-const byNumber = () => { const n = +$('#num').value.replace(/\D/g, ''); if (n && !jump({ p: n })) camSay(T('There is no item with this number.')); };
-const script = (src) => new Promise((ok, no) => { const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = no; document.head.append(x); });
-async function camOn() {
-  camOff(); const id = cam.id, live = () => id === cam.id, v = $('.cam video');
-  try {
-    if (!navigator.mediaDevices) throw 0;
-    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } });
-    if (!live()) return st.getTracks().forEach((t) => t.stop()); cam.stream = st; v.srcObject = st; await v.play().catch(() => {});
-  } catch (x) { if (live()) camSay(T(x && x.name === 'NotAllowedError' ? 'The camera is not allowed. Allow it in your browser, or type the number below.' : 'The camera did not open. Type the number below.')); return; }
-  let own = null; try { if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) own = new BarcodeDetector({ formats: ['qr_code'] }); } catch {}
-  const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
-  const read = async () => {
-    if (own) try { const x = await own.detect(v); return x.map((y) => y.rawValue); } catch { own = null; }
-    if (!window.jsQR) await script('jsqr.js');
-    const a = Math.min(v.videoWidth, v.videoHeight), n = Math.min(a, 600); if (!a) return []; cv.width = cv.height = n; g.drawImage(v, (v.videoWidth - a) / 2, (v.videoHeight - a) / 2, a, a, 0, 0, n, n);
-    const x = window.jsQR(g.getImageData(0, 0, n, n).data, n, n, { inversionAttempts: 'dontInvert' }); return x ? [x.data] : [];
-  };
-  while (live()) {
-    try { for (const t of await read()) { if (!live()) return; const j = jumpOf(t); if (j && jump(j)) { if (navigator.vibrate) navigator.vibrate(60); return; } if (t) camSay(T(j ? 'There is no item with this number.' : 'This QR code is not from our book.')); } }
-    catch { if (live()) camSay(T('The camera did not open. Type the number below.')); return; }
-    await new Promise((ok) => setTimeout(ok, 130));
-  }
-}
-document.addEventListener('visibilitychange', () => { if (S.view !== 'scan' || !$('.cam')) return; if (document.hidden) camOff(); else camOn(); });
-document.addEventListener('keydown', (ev) => { if (ev.target.id === 'num' && ev.key === 'Enter') byNumber(); });
 async function orders() { S.ask = ''; S.all.clear(); go('orders'); try { await fetchOrders(); } catch { toast(T('Could not load your orders. Check your internet.')); } }
 
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
-  if (a === 'open') { S.byScan = false; S.pic = ''; S.show.clear(); go('item', b.dataset.id); }
+  if (a === 'open') { S.pic = ''; S.show.clear(); go('item', b.dataset.id); }
   else if (a === 'show') { const k = b.dataset.k; S.show.has(k) ? S.show.delete(k) : S.show.add(k); patch(); const n = document.querySelector(`[data-a=show][data-k="${CSS.escape(k)}"]`); if (n) n.focus(); }
   else if (a === 'pic') showPic(S.id + '|' + b.dataset.id);
   else if (a === 'cart') { go('cart'); }
-  else if (a === 'scan') go('scan', '', S.view === 'item');
-  else if (a === 'bynum') byNumber();
   else if (a === 'back') history.back();
   else if (a === 'home') history.go(-((history.state && history.state.depth) || 1));
   else if (a === 'cats') go('cats');
@@ -636,7 +569,7 @@ document.addEventListener('submit', async (ev) => {
 let wide = cols(); addEventListener('resize', () => { if (cols() !== wide) { wide = cols(); if (S.data) list(); } });
 async function start() {
   if (!/^https?:\/\//.test(BASE) || !KEY || KEY.startsWith('PASTE')) { $('#app').innerHTML = '<div class="pane"><h1>Almost ready</h1><p>Open config.js on GitHub and paste your Supabase project URL and publishable key.</p></div>'; return; }
-  S.jump = jumpOf(location.href); history.replaceState({ view: '', depth: 0 }, '', S.jump ? location.pathname : undefined);
+  history.replaceState({ view: '', depth: 0 }, '');
   if (!S.data) rpc('cat_shop_card').then((x) => { const same = JSON.stringify(x) === JSON.stringify(S.shop); S.shop = x; store.set('shop', JSON.stringify(x)); if (S.data || same) return; if ($('.shut')) door('closed'); else if ($('#signin')) { const at = document.activeElement.name; keepDoor(); if (at) $('#signin')[at]?.focus(); } }).catch(() => {});
   if (S.token) { door('wait'); await load(); } else door();
 }
